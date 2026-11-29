@@ -14,7 +14,7 @@ The charter is `GOVERNANCE.md`. This file is the operating reminder for Cursor. 
 - Do not push to `main`. Cursor does not merge and does not approve its own pull request.
 - Rob Wilder's authority is above every participant, including the architect. ChatGPT is advisory and technical. Rob Wilder can override any of ChatGPT's decisions and acceptance criteria.
 - When Rob Wilder has explicitly approved a pull request, Grok Bot may merge it. That merge counts as Rob Wilder's merge and is not a violation.
-- Public files, commit messages, and pull-request text may name Rob Wilder. Name AI participants only as ChatGPT, Cursor, Perplexity Computer, Grok Bot, or the Wilder Legal & IP agent. Do not add any other personal name.
+- Public files, commit messages, and pull-request text may name Rob Wilder. Name AI participants only as ChatGPT, Cursor, Perplexity Computer, Grok Bot, or the Wilder Legal & IP agent. Another personal name may be written only under the IETF attribution exception in `GOVERNANCE.md` section 13: a formal bibliographic author field in an Internet-Draft source, the generated References section, an Acknowledgments or Contributors section when `ATTRIBUTION.md` has an approved-acknowledgment row, the authors-as-published field of `ATTRIBUTION.md`, or a verbatim copyright line in a NOTICE or THIRD-PARTY-NOTICES file. Do not put any other personal name in a commit message or pull-request text.
 
 ## What Cursor may change
 
