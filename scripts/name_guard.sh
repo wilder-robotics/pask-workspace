@@ -75,7 +75,12 @@
 #   draft-<token>-...
 #   I-D.<token>-...
 # including a kramdown-rfc cite {{I-D....}}. The same token in prose
-# still fails. A malformed block, a missing field, or an unparseable
+# still fails. The draft path is only
+# docs/draft-wilder-scitt-physical-site-engage-receipt-*.md.
+# Inside that file, a bibliographic name is exempt only in an author,
+# ins, or name field under top-level normative: or informative:.
+# A markdown References heading is not that section.
+# A malformed block, a missing field, or an unparseable
 # ATTRIBUTION.md does not exempt a token. There is no path skip.
 # ALLOWED_IDENTITIES is not a place to add cited-author names.
 # A subject-aware guess is how fail-open defects are reintroduced, and
@@ -449,9 +454,11 @@ load_attribution() {
 }
 
 is_draft_path() {
-  local base
+  local base dir
   base="$(basename "$1")"
-  [[ "${base}" == draft-wilder-scitt-physical-site-engage-receipt-*.md ]]
+  dir="$(basename "$(dirname "$1")")"
+  # The basename in any other directory is not the in-tree draft.
+  [[ "${dir}" == "docs" && "${base}" == draft-wilder-scitt-physical-site-engage-receipt-*.md ]]
 }
 
 is_attribution_path() {
@@ -499,7 +506,7 @@ occurrence_exempt() {
     fi
   fi
   case "${class}" in
-    biblio|refs) token_on_list "${tok}" "${REF_ALLOW}"; return $? ;;
+    biblio) token_on_list "${tok}" "${REF_ALLOW}"; return $? ;;
     acks) token_on_list "${tok}" "${ACK_ALLOW}"; return $? ;;
     attr) token_on_list "${tok}" "${ATTR_ALLOW}"; return $? ;;
     notice) token_on_list "${tok}" "${NOTICE_ALLOW}"; return $? ;;
@@ -583,9 +590,12 @@ heading_title() {
 
 heading_mode() {
   local title="$1"
+  # A References heading is not a bibliographic author field. Names in a
+  # draft pass only in author, ins, or name fields under top-level YAML
+  # normative: or informative:. A generated References section, if one is
+  # ever recognized, may be recognized only after a "--- back" divider,
+  # and the test for that recognition must say so.
   case "${title}" in
-    "References"|"Normative References"|"Informative References")
-      printf '%s' "refs" ;;
     "Acknowledgments"|"Acknowledgements"|"Contributors")
       printf '%s' "acks" ;;
     *) printf '%s' "" ;;
@@ -648,9 +658,7 @@ scan_draft_file() {
           mode=""
         fi
       fi
-      if [ "${mode}" = "refs" ]; then
-        class="refs"
-      elif [ "${mode}" = "acks" ]; then
+      if [ "${mode}" = "acks" ]; then
         class="acks"
       fi
     fi
@@ -1072,9 +1080,12 @@ EOF
     echo "SELF-TEST FAIL: license-notice row did not allow a copyright line"
     failures=$((failures + 1))
   fi
+  # A References heading is not an exempt section, even when the token
+  # is on the informative-reference allowlist. This used to expect a pass
+  # and that expectation was the spoof.
   write_test_attr "${attr}" "informative reference" "zzSentinelToken"
   if ! load_attribution "${attr}"; then
-    echo "SELF-TEST FAIL: References fixture did not parse"
+    echo "SELF-TEST FAIL: References heading fixture did not parse"
     failures=$((failures + 1))
   fi
   cat > "${draft}" << 'EOF'
@@ -1084,15 +1095,28 @@ title: Temporary
 
 # References
 
-zzSentinelToken, "Temporary", 2026.
+reviewed by zzSentinelToken
 EOF
-  if ! scan_draft_file "${draft}" >/dev/null; then
-    echo "SELF-TEST FAIL: References section denied an allowlisted token"
+  if scan_draft_file "${draft}" >/dev/null; then
+    echo "SELF-TEST FAIL: References heading exempted prose"
     failures=$((failures + 1))
   fi
-  attribution_clear
-  if scan_draft_file "${draft}" >/dev/null; then
-    echo "SELF-TEST FAIL: N7 References section allowed a token that is not listed"
+  local spoof
+  spoof="${tmp}/crates/pask-wire/draft-wilder-scitt-physical-site-engage-receipt-00.md"
+  mkdir -p "$(dirname "${spoof}")"
+  cat > "${spoof}" << 'EOF'
+---
+informative:
+  I-D.example:
+    author:
+      - ins: zzSentinelToken
+---
+EOF
+  if is_draft_path "${spoof}"; then
+    echo "SELF-TEST FAIL: draft basename outside docs/ was recognised"
+    failures=$((failures + 1))
+  elif scan_one "${spoof}" >/dev/null; then
+    echo "SELF-TEST FAIL: bibliographic ins field outside docs/ was not denied"
     failures=$((failures + 1))
   fi
   mkdir -p "${tmp}/nested"
