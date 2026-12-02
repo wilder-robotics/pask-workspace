@@ -2,6 +2,8 @@
 /target/
 **/*.rs.bk
 Cargo.lock.tmp
+# Evidence written by scripts/audit_exception.py (uploaded by CI, not committed)
+/audit-evidence/
 
 # IDE
 /.idea/
