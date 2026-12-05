@@ -42,7 +42,8 @@ fn content_type_for_spec(spec: &str) -> Option<&'static str> {
 ///
 /// # Errors
 ///
-/// Returns an error if the issuer is empty or payload/envelope serialization fails.
+/// Returns an error if payload or envelope serialization fails, if the issuer
+/// is empty, or, for proposed 0.7, if the issuer is not an absolute URI.
 pub fn produce_ed25519(payload: &Payload, issuer: &str, key: &SigningKey) -> Result<Vec<u8>> {
     produce(payload, issuer, iana::Algorithm::EdDSA, |data| {
         key.sign(data).to_bytes().to_vec()
@@ -54,6 +55,9 @@ pub fn produce_ed25519(payload: &Payload, issuer: &str, key: &SigningKey) -> Res
 /// # Errors
 ///
 /// Returns an error for malformed envelopes, invalid headers or payloads, or a bad signature.
+///
+/// Proposed 0.7 also rejects a `teeClass` outside the six-value set and an
+/// issuer that is not an absolute URI. Those checks do not apply to 0.5 or 0.6.
 pub fn verify_ed25519(statement: &[u8], key: &VerifyingKey) -> Result<Payload> {
     verify(statement, iana::Algorithm::EdDSA, |signature, data| {
         let signature = Signature::from_slice(signature).map_err(|_| Error::Signature)?;
@@ -65,7 +69,8 @@ pub fn verify_ed25519(statement: &[u8], key: &VerifyingKey) -> Result<Payload> {
 ///
 /// # Errors
 ///
-/// Returns an error if the issuer is empty or payload/envelope serialization fails.
+/// Returns an error if payload or envelope serialization fails, if the issuer
+/// is empty, or, for proposed 0.7, if the issuer is not an absolute URI.
 #[cfg(feature = "es256")]
 pub fn produce_es256(
     payload: &Payload,
@@ -85,6 +90,9 @@ pub fn produce_es256(
 /// # Errors
 ///
 /// Returns an error for malformed envelopes, invalid headers or payloads, or a bad signature.
+///
+/// Proposed 0.7 also rejects a `teeClass` outside the six-value set and an
+/// issuer that is not an absolute URI. Those checks do not apply to 0.5 or 0.6.
 #[cfg(feature = "es256")]
 pub fn verify_es256(statement: &[u8], key: &p256::ecdsa::VerifyingKey) -> Result<Payload> {
     use p256::ecdsa::signature::Verifier as _;
@@ -105,7 +113,13 @@ fn produce<F>(
 where
     F: FnOnce(&[u8]) -> Vec<u8>,
 {
-    if issuer.is_empty() {
+    // 0.5 and 0.6 require nonempty issuer text. Proposed 0.7 additionally
+    // requires an RFC 3986 absolute-URI. The original text is stored unchanged.
+    if payload.spec() == SPEC_VERSION_07 {
+        if !is_absolute_uri(issuer) {
+            return Err(Error::Header("0.7 CWT iss must be an absolute URI"));
+        }
+    } else if issuer.is_empty() {
         return Err(Error::Header("CWT iss must not be empty"));
     }
     let claims = CwtClaims {
@@ -307,6 +321,13 @@ fn parse_statement(mut encoded: &[u8]) -> Result<CoseSign1> {
     Ok(statement)
 }
 
+/// RFC 3986 `absolute-URI`: a URI with a scheme and without a fragment.
+///
+/// Parsing accepts or rejects the text. It does not rewrite it.
+fn is_absolute_uri(text: &str) -> bool {
+    fluent_uri::Uri::parse(text).is_ok_and(|uri| uri.fragment().is_none())
+}
+
 fn validate_headers(
     statement: &CoseSign1,
     expected_algorithm: iana::Algorithm,
@@ -338,7 +359,13 @@ fn validate_headers(
         return Err(Error::Header("CWT_Claims is duplicated"));
     }
     let claims = CwtClaims::from_value(claims, payload.spec() == SPEC_VERSION_07)?;
-    if claims.issuer.is_empty() {
+    // Same issuer rule as production. 0.7 uses absolute-URI syntax only:
+    // no case folding, no resolution, and no scheme or host allowlist.
+    if payload.spec() == SPEC_VERSION_07 {
+        if !is_absolute_uri(&claims.issuer) {
+            return Err(Error::Header("0.7 CWT iss must be an absolute URI"));
+        }
+    } else if claims.issuer.is_empty() {
         return Err(Error::Header("CWT iss must not be empty"));
     }
     if claims.subject.as_slice() != payload.site_id().as_bytes() {
