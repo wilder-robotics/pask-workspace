@@ -1,0 +1,76 @@
+BEGIN fmt
+END fmt exit=0
+BEGIN clippy
+END clippy exit=0
+BEGIN build
+END build exit=0
+BEGIN test_default
+END test_default exit=0
+BEGIN test_es256
+END test_es256 exit=0
+BEGIN test_all
+END test_all exit=0
+BEGIN f01_wire_nodefault
+END f01_wire_nodefault exit=0
+BEGIN f02_wire_default
+END f02_wire_default exit=0
+BEGIN f03_wire_alloc
+END f03_wire_alloc exit=0
+BEGIN f04_wire_alloc_es256
+END f04_wire_alloc_es256 exit=0
+BEGIN f05_wire_std
+END f05_wire_std exit=0
+BEGIN f06_wire_all
+END f06_wire_all exit=0
+BEGIN f07_attest_nodefault
+END f07_attest_nodefault exit=0
+BEGIN f08_attest_default
+END f08_attest_default exit=0
+BEGIN f09_attest_mock
+END f09_attest_mock exit=0
+BEGIN f10_wirecli_nodefault
+END f10_wirecli_nodefault exit=0
+BEGIN f11_wirecli_default
+END f11_wirecli_default exit=0
+BEGIN f12_site_nodefault
+END f12_site_nodefault exit=0
+BEGIN f13_site_default
+END f13_site_default exit=0
+BEGIN f14_adapter_nodefault
+END f14_adapter_nodefault exit=0
+BEGIN f15_adapter_default
+END f15_adapter_default exit=0
+BEGIN f16_adapter_cli
+END f16_adapter_cli exit=0
+BEGIN f17_adapter_cli_es256
+END f17_adapter_cli_es256 exit=0
+BEGIN f18_ts_nodefault
+END f18_ts_nodefault exit=0
+BEGIN f19_ts_default
+END f19_ts_default exit=0
+BEGIN f20_workspace_all
+END f20_workspace_all exit=0
+BEGIN license
+END license exit=0
+BEGIN compliance
+END compliance exit=0
+BEGIN revision
+END revision exit=0
+BEGIN name_self
+END name_self exit=0
+BEGIN audit_self
+END audit_self exit=0
+BEGIN cargo_audit_install
+END cargo_audit_install exit=0
+BEGIN audit
+END audit exit=0
+BEGIN msrv_check
+END msrv_check exit=0
+BEGIN msrv_test_default
+END msrv_test_default exit=0
+BEGIN msrv_test_es256
+END msrv_test_es256 exit=0
+BEGIN msrv_test_all
+END msrv_test_all exit=0
+ALL_CHECKS_DONE
+SCRIPT_EXIT:0

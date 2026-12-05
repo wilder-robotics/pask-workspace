@@ -19,6 +19,16 @@ use pask_ts_client::{
 use pask_wire::attached_receipts;
 use pask_wire::{Payload, produce_ed25519, verify_ed25519, verify_inclusion};
 
+/// Test-only random key setup. ed25519-dalek 3 uses rand_core 0.10, which the
+/// existing rand_core 0.6 `OsRng` does not satisfy. The same secure OS random
+/// source fills a fresh 32-byte seed, and the raw-seed constructor builds the
+/// key, exactly as `SigningKey::generate` does internally.
+fn random_test_signing_key() -> SigningKey {
+    let mut seed = [0u8; 32];
+    rand_core::RngCore::fill_bytes(&mut rand_core::OsRng, &mut seed);
+    SigningKey::from_bytes(&seed)
+}
+
 fn http_response(status: &str, headers: &str, body: &[u8]) -> Vec<u8> {
     let mut response = format!(
         "HTTP/1.1 {status}\r\n{headers}Content-Length: {}\r\nConnection: close\r\n\r\n",
@@ -117,9 +127,9 @@ fn spawn_mock_ts(
 #[test]
 fn end_to_end_round_trip() {
     // Issuer key: the Pask Issuer that signs the statement.
-    let issuer_key = SigningKey::generate(&mut rand_core::OsRng);
+    let issuer_key = random_test_signing_key();
     // TS key: the Transparency Service that signs the receipt.
-    let ts_key = SigningKey::generate(&mut rand_core::OsRng);
+    let ts_key = random_test_signing_key();
     let ts_verifying_key = VerifyingKey::from(&ts_key);
 
     // Start the mock TS.
@@ -278,7 +288,7 @@ fn attach_receipt_rejects_non_cose_statement() {
 
 #[test]
 fn attach_receipt_rejects_non_cbor_receipt() {
-    let issuer_key = SigningKey::generate(&mut rand_core::OsRng);
+    let issuer_key = random_test_signing_key();
     let payload =
         Payload::from_json_for_production(pask_wire::testvectors::MINIMAL_VALID_PAYLOAD.as_bytes())
             .expect("parse payload");

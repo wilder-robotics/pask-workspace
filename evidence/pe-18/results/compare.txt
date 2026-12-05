@@ -1,0 +1,29 @@
+bytes: IDENTICAL
+attest: IDENTICAL
+--- cross new verifies old ---
+cross.minimal05.statement_verifies_and_payload_matches	true
+cross.minimal05.wrong_key_rejected	true
+cross.example05.statement_verifies_and_payload_matches	true
+cross.example05.wrong_key_rejected	true
+cross.example06.statement_verifies_and_payload_matches	true
+cross.example06.wrong_key_rejected	true
+cross.example07.statement_verifies_and_payload_matches	true
+cross.example07.wrong_key_rejected	true
+cross.raw.verify	true
+cross.raw.verify_strict	true
+cross.receipt.verify_inclusion	true	root=01cd944cf3afc316f309c5f35e3c2d94f39ed0c389a0cd2920c1fdff7caf1d87
+cross.receipt.wrong_ts_key_rejected	true
+--- cross old verifies new ---
+cross.minimal05.statement_verifies_and_payload_matches	true
+cross.minimal05.wrong_key_rejected	true
+cross.example05.statement_verifies_and_payload_matches	true
+cross.example05.wrong_key_rejected	true
+cross.example06.statement_verifies_and_payload_matches	true
+cross.example06.wrong_key_rejected	true
+cross.example07.statement_verifies_and_payload_matches	true
+cross.example07.wrong_key_rejected	true
+cross.raw.verify	true
+cross.raw.verify_strict	true
+cross.receipt.verify_inclusion	true	root=01cd944cf3afc316f309c5f35e3c2d94f39ed0c389a0cd2920c1fdff7caf1d87
+cross.receipt.wrong_ts_key_rejected	true
+evidence: IDENTICAL

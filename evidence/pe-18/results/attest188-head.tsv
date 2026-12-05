@@ -1,0 +1,8 @@
+attest.quote_jcs	sha256:d05c1a42e5d888c12db052aa4422e183620a1db790a20277c60430c3712f6cc7	760
+attest.quote_signature	sha256:19d2be06dcc05b155d965cf584af56127a9dd801cda9a461a68b43f23db5b573	64
+attest.quote_frame	sha256:e8dd19d137e27c7790e70ebd222ffe08102666e8b94bd162655e79a200ca895b	832
+attest.verify_valid	ok:ArmCca	-
+attest.verify_tampered_payload	err:InvalidSignature	-
+attest.verify_small_order_R_identity_S0	err:InvalidSignature	-
+attest.verify_noncanonical_S	err:InvalidSignature	-
+attest.verify_wrong_root_key	err:InvalidSignature	-
