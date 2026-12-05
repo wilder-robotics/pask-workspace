@@ -32,9 +32,16 @@ use pask_wire::Payload;
 const HISTORICAL_RES_001_ID: &str = "uuid:c1ef2f30-0839-4d95-a699-fd7f6a6b8be2";
 
 /// SHA-256 of the signed RES-001 receipt produced by the base constructor
-/// above, fixed clock `2026-10-15T14:00:00Z`, length 2058 bytes.
+/// above, fixed clock `2026-10-15T14:00:00Z`, length 2058 bytes, when the
+/// evidence files still have their committed LF bytes.
 const BASE_RES_001_RECEIPT_SHA256: &str =
     "sha256:1d0cd4b04812fe54d6c6dfcc50ada6f54d8fe2177a1c961709004cb9c7dada2e";
+
+/// Committed SHA-256 of the two RES-001 observation files, LF line endings.
+const OBSERVATION_01_SHA256: &str =
+    "sha256:5932312872c906678d568b527ded14cf9a2c94de634dfb2020e115dd882b28e4";
+const OBSERVATION_02_SHA256: &str =
+    "sha256:57455e5d5467200343e5556f28dab4c7e16dba5b9637e830236e6f785ad9e623";
 
 const FROZEN_CLOCK: &str = "2026-10-15T14:00:00Z";
 
@@ -234,8 +241,13 @@ fn injected_ids_are_signed_and_a_later_failure_does_not_fall_back() {
     assert!(matches!(second, SiteError::IssuanceIdUnavailable));
 }
 
-/// Historical control. This reproduces the base receipt byte-for-byte.
+/// Historical control. The issuance id matches the base receipt.
 /// It is not evidence that `Ed25519SiteProducer::new` is deterministic.
+///
+/// The full signed blob also depends on the evidence file bytes. Those
+/// `.txt` fixtures are not marked `eol=lf`, so a Windows checkout can
+/// rewrite them and change the evidence digest. When the files still match
+/// the committed bytes, the receipt must match the base capture.
 #[test]
 fn historical_deterministic_source_reproduces_base_receipt() {
     let (producer, verifying) = common::producer();
@@ -243,13 +255,20 @@ fn historical_deterministic_source_reproduces_base_receipt() {
     let first = producer.produce(&request).expect("historical produce");
     let second = producer.produce(&request).expect("historical repeat");
     assert_eq!(first, second);
-    assert_eq!(
-        pask_wire::sha256_prefixed(&first),
-        BASE_RES_001_RECEIPT_SHA256
-    );
     let payload = pask_wire::verify_ed25519(&first, &verifying).expect("historical verifies");
     assert_eq!(receipt_id(&payload), HISTORICAL_RES_001_ID);
     assert_eq!(payload.spec(), "wilder.pser/0.5");
+
+    let observation_01 = include_bytes!("../fixtures/res-001/evidence/files/observation-01.txt");
+    let observation_02 = include_bytes!("../fixtures/res-001/evidence/files/observation-02.txt");
+    if pask_wire::sha256_prefixed(observation_01) == OBSERVATION_01_SHA256
+        && pask_wire::sha256_prefixed(observation_02) == OBSERVATION_02_SHA256
+    {
+        assert_eq!(
+            pask_wire::sha256_prefixed(&first),
+            BASE_RES_001_RECEIPT_SHA256
+        );
+    }
 }
 
 #[test]
