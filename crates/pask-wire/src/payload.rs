@@ -908,6 +908,13 @@ impl Payload {
         if self.attestation.binding_mode.is_unrecognized() {
             return Err(Error::Validation("unrecognized attestation binding mode"));
         }
+        // Proposed 0.7 closes `attestation.teeClass` on the six registry-seed
+        // strings. Matching is exact: no trim and no case folding. 0.5 and 0.6
+        // keep the nonempty-string rule. A match is only that syntax predicate;
+        // it does not appraise platform evidence or select an evidence format.
+        if self.spec == SPEC_VERSION_07 {
+            validate_tee_class_07(&self.attestation.tee_class)?;
+        }
         for value in [
             &self.id,
             &self.site.id,
@@ -1096,6 +1103,28 @@ fn write_canonical(value: &serde_json::Value, output: &mut Vec<u8>) -> Result<()
         }
     }
     Ok(())
+}
+
+/// Registry-seed identifiers for proposed 0.7 `attestation.teeClass`.
+///
+/// Kept in this crate so validation does not take a dependency on `pask-attest`.
+const TEE_CLASS_07: [&str; 6] = [
+    "intel.tdx",
+    "amd.sev-snp",
+    "arm.cca",
+    "nvidia.h100-cc",
+    "nvidia.jetson-thor-cc",
+    "aws.nitro-enclave",
+];
+
+fn validate_tee_class_07(value: &str) -> Result<()> {
+    if TEE_CLASS_07.contains(&value) {
+        Ok(())
+    } else {
+        Err(Error::Validation(
+            "0.7 teeClass is outside the exact six-value set",
+        ))
+    }
 }
 
 fn validate_utc(value: &str) -> Result<OffsetDateTime> {
