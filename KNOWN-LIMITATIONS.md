@@ -2,9 +2,9 @@
 
 | | |
 | --- | --- |
-| Applies to | `draft-wilder-scitt-physical-site-engage-receipt-05` (working draft, not posted) and this local candidate |
+| Applies to | `draft-wilder-scitt-physical-site-engage-receipt-05` (in-tree historical continuity source; `scripts/revision_guard.sh` checks this filename and this prose does not retarget it) and this local candidate |
 | Profile identifier in the implementation | `wilder.pser/0.5` (`SPEC_VERSION`); `wilder.pser/0.6` and proposed `wilder.pser/0.7` are also supported |
-| Profile target of the current posted revision | `wilder.pser/0.6`, specified by `-04` |
+| Profile target of the current posted revision | `wilder.pser/0.7` on posted revision -06 (2026-11-01). Posting is this project's individual-submission record, not an IETF endorsement. |
 | Last reviewed | 2026-09-30 (author corrections; new native checks pending) |
 | Status | Pre-alpha reference implementation |
 
@@ -126,6 +126,10 @@ an `attestationResult` member. The existing attestation payload retains
 evidence digests, component measurements, and attestation-related claims.
 The profile permits the platform attestation document to be supplied by
 reference or inline in the Signed Statement's unprotected header.
+The statement verifier does not turn that conveyance into a TEE result.
+`pask_wire::verify_ed25519` checks the implemented payload and
+protected-header predicates under a caller-supplied key. It does not
+appraise a platform report.
 
 Those conveyance options do not establish that the evidence is trustworthy.
 Obtaining bytes matching an evidence digest is distinct from validating the
@@ -546,15 +550,31 @@ verification.
 
 **Successor clarification; this addendum is not itself a native result.** The private
 author package held by the owner recorded this clarification against source
-`2adf75ec66630ba8525d8dfdfc3e71afe87bceec` and supplied no native result. This
-successor is appended at integration base
-`e725a53c2bbd90f3dcac1c06128ad4a367be5bd1` for the 0.2.0 reference
-implementation. Every preceding byte of this file is preserved. The historical
-author tests were not executed, and this addendum does not treat them as having
-run. Earlier dated status descriptions in this file, including the original
-header and 0.1.0 experiment narrative, are preserved as history. The accepted
-continuity baseline is filed -05, profile 0.7, and the 0.2.0 releases; this
-addendum does not refile or replace them.
+`2adf75ec66630ba8525d8dfdfc3e71afe87bceec` and supplied no native result. The
+first public successor was appended at `e725a53c2bbd90f3dcac1c06128ad4a367be5bd1`.
+Task-local runs and CI run 40957177600 belong to heads `26c3e03` and `36cebb1`
+on that base. They are not results for the wording update at integration base
+`45eac899d8319ad7f6be562cc8e2c37f12dfad35`. The historical author tests were not
+executed, and this addendum does not treat them as having run. Earlier dated
+status descriptions in this file, including the original header, section 1.1's
+2026-09-14 posted-revision sentences, and the 0.1.0 experiment narrative, stay
+as history. Where section 1.1 says the most recently posted revision remains
+-04, or calls the in-tree -05 file current, that is the status recorded then.
+At this review the posted draft is revision -06 (2026-11-01). The in-tree -05
+file is historical continuity and source evidence. "Accepted" in older sentences
+of this addendum means this repository's own continuity label, not an IETF
+endorsement. This addendum does not refile the draft, sync private -07 text,
+or close the remaining gap set.
+
+`scripts/revision_guard.sh` checks the single `docs/draft-*-NN.md` file, which
+on this head is `docs/draft-wilder-scitt-physical-site-engage-receipt-05.md`.
+It also requires that filename in the "Applies to" row above, compares the
+profile-identifier row with `SPEC_VERSION`, and counts backtick revision
+tokens. Correcting the heading does not retarget the guard.
+
+"Proposed", "candidate", and "local" remain historical names for the in-tree
+0.7 path, including in the profile-identifier row above. This addendum does
+not rename them.
 
 ### Conformance documentation already exists
 
@@ -613,7 +633,15 @@ a physical Site or robot identity, or completeness/latest history.
 
 A tag-18 wrapper can change whole-statement bytes without changing the
 COSE signature input. The pinned reader supports tagged and local untagged
-forms. Whole-presented-byte digests, payload `chain.hash`, and any future
-representation-independent identifier must not be silently conflated. No
-new semantic identity, normalizer, de-duplication rule, or replay policy is
-adopted by this addendum.
+forms. Accepting both presented forms is parser behavior. It is not a
+tagged-production result. Whole-presented-byte digests, payload `chain.hash`,
+and any future representation-independent identifier must not be silently
+conflated. No new semantic identity, normalizer, de-duplication rule, or
+replay policy is adopted by this addendum.
+
+The companion test's delegated-mode acceptance shows only that the
+direct-witness naming rule was not applied. It is not delegation
+authentication. Its unknown-member rejection is pinned implementation
+behavior. Its public synthetic tag twin is not the exact closed-audit
+baseline/test-key pair. That pair remains NOT_RUN. The synthetic twin is not
+a substitute, and this file does not mark every conformance case complete.

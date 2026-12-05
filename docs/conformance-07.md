@@ -1,23 +1,50 @@
 # Implementer guide: the 0.7 wire rules and their limits
 
-Status: successor guide for the in-tree -05 draft and `pask-wire` 0.2.0 at
-integration base `e725a53c2bbd90f3dcac1c06128ad4a367be5bd1`. The private author
-package held by the owner described these same rules at historical public
+Status: implementer guide for the checks this tree already implements.
+`pask-wire` remains 0.2.0. This wording update uses integration base
+`45eac899d8319ad7f6be562cc8e2c37f12dfad35`.
+
+At this review the posted Internet-Draft is revision -06, posted 2026-11-01
+as an individual submission
+([Datatracker](https://datatracker.ietf.org/doc/draft-wilder-scitt-physical-site-engage-receipt/06/)).
+Posting is this project's own publication record. It is not a working-group
+adoption, and it is not an IETF endorsement. The in-tree file
+[`draft-wilder-scitt-physical-site-engage-receipt-05.md`](draft-wilder-scitt-physical-site-engage-receipt-05.md)
+is historical continuity and source evidence for the rules cited below. It is
+not the latest posted baseline. Private -07 text is not in this repository
+and is not synced by this guide.
+
+`scripts/revision_guard.sh` selects the single `docs/draft-*-NN.md` file in
+the tree. On this head that file is the -05 Markdown named above. The guard
+requires that filename in the `KNOWN-LIMITATIONS.md` "Applies to" row,
+compares the profile-identifier row with `SPEC_VERSION` in
+`crates/pask-wire/src/payload.rs`, and counts backtick revision tokens
+against `.revision-guard-baseline`. Correcting this prose does not retarget
+the guard.
+
+Older prose uses "proposed", "candidate", and "local" for the in-tree 0.7
+path. Those words stay as historical labels. This guide does not rename them
+into a posted-status label.
+
+The private author package held by the owner described these rules at public
 commit `2adf75ec66630ba8525d8dfdfc3e71afe87bceec` and was not compiled or
-executed. This guide does not claim those author tests ran. It is not a new
-profile and it is not a claim of full conformance. No signed historical object
-is repaired or upgraded by this guide.
+executed. Task-local runs and CI run 40957177600 belong to heads `26c3e03`
+and `36cebb1` on base `e725a53`. They are not results for this head. This
+guide is not a new profile, not a claim of full conformance, and not a claim
+that the remaining gap set is closed. No signed historical object is repaired
+or upgraded here.
 
 ## 1. Where the rules already live
 
-The -05 source already specifies these rules. See [Profile identifier and media
-types, payload definitions, COSE header requirements, and Content commitment and
-explicit null](draft-wilder-scitt-physical-site-engage-receipt-05.md).
+The historical in-tree -05 source already specifies these rules. See
+[Profile identifier and media types, payload definitions, COSE header
+requirements, and Content commitment and explicit
+null](draft-wilder-scitt-physical-site-engage-receipt-05.md).
 In particular, the in-tree -05 source ranges are 325–345, 596–602, 653–670,
-843–855, and 995–1014. Those ranges are unchanged from historical public
-commit `2adf75ec66630ba8525d8dfdfc3e71afe87bceec`. This guide collects those
-existing requirements in one producer-facing place; it does not introduce
-them retrospectively.
+843–855, and 995–1014. Those ranges are source evidence in that historical
+file. They are not a claim that -05 is the posted baseline. This guide
+collects those existing requirements in one producer-facing place; it does
+not introduce them retrospectively.
 
 The implementation clauses are in `Payload::validate` in
 [`payload.rs`](../crates/pask-wire/src/payload.rs), `CwtClaims::from_value` in
@@ -80,6 +107,9 @@ The particular naming-equality check is not imposed on `DELEGATED_WITNESS` or
 0.5 by the pinned implementation. A delegated-mode statement passing this wire
 check does not establish that a delegation credential exists or is authentic.
 The producer's ability to sign an object does not substitute for verifying it.
+The companion test's delegated-mode acceptance is that same narrow predicate:
+the direct-witness naming rule was not applied. It is not delegation
+authentication.
 
 ## 3. Compatibility matrix: pinned implementation, not universal conformance
 
@@ -132,7 +162,9 @@ See [Known limitations](../KNOWN-LIMITATIONS.md), especially §§1.3, 1.4, 2, 3,
 ## 5. Exact bytes are not a representation-independent identity
 
 The statement parser accepts a single outer CBOR tag 18 as well as
-the local untagged COSE_Sign1 form. A signature-valid pair can have unchanged
+the local untagged COSE_Sign1 form. Accepting both presented forms is parser
+behavior. It is not a tagged-production result and it does not allocate a
+canonical statement identity. A signature-valid pair can have unchanged
 protected bytes, payload and signature but different presented byte strings.
 Hashes computed over those whole presented strings will differ. This observation
 is not a signature break and is not a claim that every vendor API exposes a
@@ -167,6 +199,13 @@ vendor verifier is called. Exact error classes/messages distinguish the intended
 profile refusal from a signature failure. Generated records identify the
 synthetic input, supplied public key, input hash and observed result.
 
+A top-level `contentDigest` is rejected as an unknown payload member. That
+rejection is pinned implementation behavior. It is not a new normative rule
+and it does not by itself prove the nested member was checked.
+
 The synthetic tag-twin test is not a replay of the exact closed-audit
-baseline/test-key pair. That pair is not included in this public test. No real
-hardware-positive receipt is generated or distributed by this guide.
+baseline/test-key pair. That pair is not included in this public test, and
+that portion remains NOT_RUN unless a later order supplies the private
+evidence and actually runs it. The public synthetic twin is not a substitute.
+No real hardware-positive receipt is generated or distributed by this guide.
+This guide does not mark every conformance case complete.

@@ -7,7 +7,11 @@
 //! The fixed seed below is PUBLIC SYNTHETIC TEST MATERIAL, not an issuer or hardware key.
 //! Cases use independently assembled COSE envelopes and signature-positive controls.
 //! C14-synthetic does not replay the closed audit's exact baseline/test-key pair.
-//! That pair is not present in this file.
+//! That pair is not present in this file, and that portion remains NOT_RUN.
+//! The synthetic twin is not a substitute and is not a tagged-production result.
+//! Delegated-mode acceptance is not delegation authentication.
+//! Unknown-member rejection is pinned implementation behavior.
+//! These comments do not change the 19 tests, their inputs, or their expected results.
 //! Run with `--features alloc`. A zero-test run is not acceptance.
 #![cfg(feature = "alloc")]
 
@@ -263,6 +267,8 @@ fn c03_omitted_nested_content_digest_is_not_null() {
 
 #[test]
 fn c04_top_level_content_digest_is_not_the_nested_member() {
+    // Unknown-member rejection is pinned implementation behavior.
+    // It is not a new normative rule.
     let mut v = base(V07);
     v["engagement"]
         .as_object_mut()
@@ -460,6 +466,8 @@ fn c11_legacy_06_direct_name_mismatch_still_fails() {
 
 #[test]
 fn c12_delegated_name_inequality_is_not_delegation_authentication() {
+    // Acceptance means the direct-witness naming rule was not applied.
+    // It does not authenticate a delegation credential.
     for spec in [V06, V07] {
         let mut v = base(spec);
         v["attestation"]["bindingMode"] = json!("DELEGATED_WITNESS");
@@ -500,6 +508,8 @@ fn c13_recorded_ts_containment_uses_inclusive_endpoints() {
 
 #[test]
 fn c14_synthetic_tag_twin_characterizes_presented_bytes_only() {
+    // Parser acceptance of a synthetic tag-18 twin and its untagged array.
+    // Not a tagged-production result, and not the closed-audit pair.
     for spec in [V06, V07] {
         let f = ordinary(&base(spec));
         assert_eq!(
@@ -559,6 +569,7 @@ fn supplemental_05_checks_are_not_retroactively_strengthened() {
 
 #[test]
 fn supplemental_envelope_conformance_is_not_inferred_by_wire_acceptance() {
+    // Wire acceptance leaves producer-declared UNKNOWN unchanged.
     let mut v = base(V07);
     v["site"]["envelope"]["temporal"]["starts"] = json!("2026-10-16T00:00:00Z");
     v["site"]["envelope"]["temporal"]["ends"] = json!("2026-10-16T01:00:00Z");
@@ -593,6 +604,7 @@ fn supplemental_zero_duration_attestation_interval_is_rejected() {
 
 #[test]
 fn supplemental_header_profile_must_match_payload_profile() {
+    // One direction only: 0.7 payload with a 0.6 protected content type.
     let v = base(V07);
     let f = fixture(
         &v,
