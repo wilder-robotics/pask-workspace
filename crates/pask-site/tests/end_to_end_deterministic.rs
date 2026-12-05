@@ -7,6 +7,9 @@ mod common;
 
 use pask_site::SiteProducer;
 
+/// Historical control. `common::producer` injects engagement-id issuance ids.
+/// Identical bytes here are not evidence that `Ed25519SiteProducer::new`
+/// is deterministic.
 #[test]
 fn end_to_end_twice_produces_identical_bytes() {
     let (producer, _) = common::producer();
