@@ -1,0 +1,4 @@
+bytes188 IDENTICAL
+attest188 IDENTICAL
+bytes stable vs 188 base IDENTICAL
+attest stable vs 188 base IDENTICAL
