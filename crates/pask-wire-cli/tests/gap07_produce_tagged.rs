@@ -53,6 +53,15 @@ fn path(dir: &Path, file: &str) -> String {
     dir.join(file).to_str().expect("UTF-8 path").to_owned()
 }
 
+/// The error text a caller sees. A `RUST_BACKTRACE` trace names the command
+/// function, so it is not part of the producer-rejection comparison.
+fn reported_error(stderr: &[u8]) -> String {
+    let text = String::from_utf8(stderr.to_vec()).expect("stderr is UTF-8");
+    text.split_once("\nStack backtrace:")
+        .map(|(head, _)| head.to_owned())
+        .unwrap_or(text)
+}
+
 fn examples() -> Vec<(&'static str, String)> {
     vec![
         ("0.5", pask_wire::canonical_example().unwrap()),
@@ -205,8 +214,17 @@ fn produce_tagged_keeps_the_producer_rejection() {
     ]);
     assert_eq!(produce.status.code(), Some(1));
     assert_eq!(tagged.status.code(), Some(1));
-    assert_eq!(produce.stderr, tagged.stderr);
-    let stderr = String::from_utf8_lossy(&tagged.stderr);
+    // CI sets a backtrace. The frame names the command function, so the
+    // traces differ. The reported error, before that trace, is the check.
+    assert_eq!(
+        reported_error(&produce.stderr),
+        reported_error(&tagged.stderr)
+    );
+    let stderr = reported_error(&tagged.stderr);
+    assert!(
+        stderr.contains("invalid producer payload input"),
+        "{stderr}"
+    );
     assert!(
         stderr.contains("0.7 requires explicit null or SHA-256 contentDigest"),
         "{stderr}"
