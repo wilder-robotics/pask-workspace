@@ -38,6 +38,16 @@ use pask_wire::{
     verify_ed25519,
 };
 
+/// Test-only random key setup. ed25519-dalek 3 uses rand_core 0.10, which the
+/// existing rand_core 0.6 `OsRng` does not satisfy. The same secure OS random
+/// source fills a fresh 32-byte seed, and the raw-seed constructor builds the
+/// key, exactly as `SigningKey::generate` does internally.
+fn random_test_signing_key() -> SigningKey {
+    let mut seed = [0u8; 32];
+    rand_core::RngCore::fill_bytes(&mut rand_core::OsRng, &mut seed);
+    SigningKey::from_bytes(&seed)
+}
+
 /// Returns the minimal valid payload with spec set to 0.6.
 fn minimal_06() -> String {
     MINIMAL_VALID_PAYLOAD.replace(SPEC_VERSION, SPEC_VERSION_06)
@@ -229,7 +239,7 @@ fn with_delegated_witness() -> String {
 #[test]
 fn direct_witness_with_matching_identifiers_passes() {
     let payload = parse_06(&minimal_06()).expect("0.6 payload parses");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
     let statement = produce_ed25519(&payload, payload.witness_key(), &key)
         .expect("produce succeeds with matching identifiers");
     let verified = verify_ed25519(&statement, &key.verifying_key())
@@ -240,7 +250,7 @@ fn direct_witness_with_matching_identifiers_passes() {
 #[test]
 fn direct_witness_with_mismatched_identifiers_fails() {
     let payload = parse_06(&minimal_06()).expect("0.6 payload parses");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
     let statement = produce_ed25519(&payload, "key:tee:different-identifier", &key)
         .expect("produce succeeds (production does not check)");
     let error = verify_ed25519(&statement, &key.verifying_key())
@@ -259,7 +269,7 @@ fn delegated_witness_with_mismatched_identifiers_passes() {
         payload.attestation_binding_mode(),
         &BindingMode::DelegatedWitness
     );
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
     let statement =
         produce_ed25519(&payload, "key:tee:different-identifier", &key).expect("produce succeeds");
     let verified = verify_ed25519(&statement, &key.verifying_key())
@@ -275,7 +285,7 @@ fn direct_witness_mismatch_not_checked_under_0_5() {
         payload.attestation_binding_mode(),
         &BindingMode::DirectWitness
     );
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
     let statement =
         produce_ed25519(&payload, "key:tee:different-identifier", &key).expect("produce succeeds");
     let verified = verify_ed25519(&statement, &key.verifying_key())
@@ -291,7 +301,7 @@ fn direct_witness_mismatch_not_checked_under_0_5() {
 fn producer_05_payload_carries_05_content_type() {
     let payload = Payload::from_json_for_production(MINIMAL_VALID_PAYLOAD.as_bytes())
         .expect("0.5 payload parses");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
     let statement =
         produce_ed25519(&payload, payload.witness_key(), &key).expect("produce succeeds");
     let ct =
@@ -302,7 +312,7 @@ fn producer_05_payload_carries_05_content_type() {
 #[test]
 fn producer_06_payload_carries_06_content_type() {
     let payload = parse_06(&minimal_06()).expect("0.6 payload parses");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
     let statement =
         produce_ed25519(&payload, payload.witness_key(), &key).expect("produce succeeds");
     let ct =
@@ -317,7 +327,7 @@ fn producer_06_payload_carries_06_content_type() {
 fn version_agreement_05_05_passes() {
     let payload = Payload::from_json_for_production(MINIMAL_VALID_PAYLOAD.as_bytes())
         .expect("0.5 payload parses");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
     let statement =
         produce_ed25519(&payload, payload.witness_key(), &key).expect("produce succeeds");
     verify_ed25519(&statement, &key.verifying_key())
@@ -327,7 +337,7 @@ fn version_agreement_05_05_passes() {
 #[test]
 fn version_agreement_06_06_passes() {
     let payload = parse_06(&minimal_06()).expect("0.6 payload parses");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
     let statement =
         produce_ed25519(&payload, payload.witness_key(), &key).expect("produce succeeds");
     verify_ed25519(&statement, &key.verifying_key())
@@ -338,7 +348,7 @@ fn version_agreement_06_06_passes() {
 fn version_mismatch_05_payload_06_header_rejected() {
     let payload = Payload::from_json_for_production(MINIMAL_VALID_PAYLOAD.as_bytes())
         .expect("0.5 payload parses");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
     let statement = build_statement_with_ct(&payload, CONTENT_TYPE_06, payload.witness_key(), &key);
     let error = verify_ed25519(&statement, &key.verifying_key())
         .expect_err("0.5 payload with 0.6 header must be rejected");
@@ -351,7 +361,7 @@ fn version_mismatch_05_payload_06_header_rejected() {
 #[test]
 fn version_mismatch_06_payload_05_header_rejected() {
     let payload = parse_06(&minimal_06()).expect("0.6 payload parses");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
     let statement = build_statement_with_ct(&payload, CONTENT_TYPE, payload.witness_key(), &key);
     let error = verify_ed25519(&statement, &key.verifying_key())
         .expect_err("0.6 payload with 0.5 header must be rejected");
@@ -369,7 +379,7 @@ fn version_mismatch_06_payload_05_header_rejected() {
 fn missing_content_type_rejected() {
     let payload = Payload::from_json_for_production(MINIMAL_VALID_PAYLOAD.as_bytes())
         .expect("0.5 payload parses");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
 
     let protected_map = Value::Map(vec![
         (Value::Integer(1i64.into()), Value::Integer((-8i64).into())),
@@ -402,7 +412,7 @@ fn missing_content_type_rejected() {
 fn wrong_content_type_rejected() {
     let payload = Payload::from_json_for_production(MINIMAL_VALID_PAYLOAD.as_bytes())
         .expect("0.5 payload parses");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
 
     let statement =
         build_statement_with_ct(&payload, "application/json", payload.witness_key(), &key);
@@ -418,7 +428,7 @@ fn wrong_content_type_rejected() {
 fn duplicate_content_type_rejected() {
     let payload = Payload::from_json_for_production(MINIMAL_VALID_PAYLOAD.as_bytes())
         .expect("0.5 payload parses");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
 
     // Build a protected header map with two label-3 entries. CBOR allows
     // duplicate map keys; the parser must detect and reject this.
@@ -461,7 +471,7 @@ fn duplicate_content_type_rejected() {
 fn profile_string_in_unrelated_field_not_treated_as_content_type() {
     let payload = Payload::from_json_for_production(MINIMAL_VALID_PAYLOAD.as_bytes())
         .expect("0.5 payload parses");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
 
     // Build a protected header where:
     // - Label 3 (content type) is a non-Pask value ("application/json")
@@ -514,7 +524,7 @@ fn profile_string_in_unrelated_field_not_treated_as_content_type() {
 #[test]
 fn identical_ct_string_before_label_3_not_confused() {
     let payload = parse_06(&minimal_06()).expect("0.6 payload parses");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
 
     // Build a protected header where an unrelated field (label 99) carries
     // the same content type string as label 3, placed BEFORE label 3 in the
@@ -552,7 +562,7 @@ fn identical_ct_string_before_label_3_not_confused() {
 #[test]
 fn identical_ct_string_after_label_3_not_confused() {
     let payload = parse_06(&minimal_06()).expect("0.6 payload parses");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
 
     // Same regression but with the unrelated field AFTER label 3.
     let cwt_claims = Value::Map(vec![
@@ -588,7 +598,7 @@ fn identical_ct_string_after_label_3_not_confused() {
 #[test]
 fn hyphen_form_content_type_at_label_3_rejected() {
     let payload = parse_06(&minimal_06()).expect("0.6 payload parses");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
 
     // The hyphen form replaces only the profile-version slash, leaving one
     // slash so coset accepts it. validate_headers must reject it as an
@@ -697,7 +707,7 @@ fn signed_0_5_out_of_window_ts_not_rejected_on_containment() {
         "\"ts\": \"2026-10-15T14:00:00Z\"",
         "\"ts\": \"2026-10-15T12:00:00Z\"",
     );
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
 
     // Extract witness key from the JSON for the CWT iss.
     let value: serde_json::Value = serde_json::from_str(&json_05).expect("must parse");
@@ -717,7 +727,7 @@ fn signed_0_5_out_of_window_ts_not_rejected_on_containment() {
 fn signed_0_6_out_of_window_ts_rejected_for_containment() {
     // 0.6 must reject an out-of-window timestamp through parse_canonical.
     let json_06 = with_ts("2026-10-15T12:00:00Z");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
 
     let value: serde_json::Value = serde_json::from_str(&json_06).expect("must parse");
     let witness_key = value
@@ -740,7 +750,7 @@ fn signed_0_6_out_of_window_ts_rejected_for_containment() {
 fn signed_0_6_at_not_before_endpoint_passes() {
     // Inclusive lower bound: ts == notBefore must pass.
     let json_06 = with_ts("2026-10-15T13:00:00Z");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
 
     let value: serde_json::Value = serde_json::from_str(&json_06).expect("must parse");
     let witness_key = value
@@ -759,7 +769,7 @@ fn signed_0_6_at_not_before_endpoint_passes() {
 fn signed_0_6_at_not_after_endpoint_passes() {
     // Inclusive upper bound: ts == notAfter must pass.
     let json_06 = with_ts("2026-10-15T15:00:00Z");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
 
     let value: serde_json::Value = serde_json::from_str(&json_06).expect("must parse");
     let witness_key = value
@@ -778,7 +788,7 @@ fn signed_0_6_at_not_after_endpoint_passes() {
 fn signed_0_6_just_before_interval_rejected() {
     // One second before notBefore: must be rejected.
     let json_06 = with_ts("2026-10-15T12:59:59Z");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
 
     let value: serde_json::Value = serde_json::from_str(&json_06).expect("must parse");
     let witness_key = value
@@ -801,7 +811,7 @@ fn signed_0_6_just_before_interval_rejected() {
 fn signed_0_6_just_after_interval_rejected() {
     // One second after notAfter: must be rejected.
     let json_06 = with_ts("2026-10-15T15:00:01Z");
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
 
     let value: serde_json::Value = serde_json::from_str(&json_06).expect("must parse");
     let witness_key = value
@@ -829,7 +839,12 @@ fn signed_0_6_just_after_interval_rejected() {
 mod es256_tests {
     use super::*;
     use p256::ecdsa::SigningKey as Es256SigningKey;
-    use p256::elliptic_curve::rand_core::OsRng as P256OsRng;
+
+    fn es256_key() -> Es256SigningKey {
+        // p256 0.14 no longer re-exports rand_core::OsRng. A fixed in-range
+        // scalar keeps these checks on signature verification, not key generation.
+        Es256SigningKey::from_bytes((&[7u8; 32]).into()).expect("7 is a valid P-256 scalar")
+    }
 
     fn build_signed_es256(
         payload_json: &str,
@@ -874,7 +889,7 @@ mod es256_tests {
     #[test]
     fn es256_0_6_version_match_passes() {
         let json_06 = minimal_06();
-        let key = Es256SigningKey::random(&mut P256OsRng);
+        let key = es256_key();
 
         let value: serde_json::Value = serde_json::from_str(&json_06).expect("must parse");
         let witness_key = value
@@ -892,7 +907,7 @@ mod es256_tests {
     #[test]
     fn es256_version_mismatch_06_payload_05_header_rejected() {
         let json_06 = minimal_06();
-        let key = Es256SigningKey::random(&mut P256OsRng);
+        let key = es256_key();
 
         let value: serde_json::Value = serde_json::from_str(&json_06).expect("must parse");
         let witness_key = value
@@ -910,7 +925,7 @@ mod es256_tests {
     #[test]
     fn es256_0_6_out_of_window_ts_rejected_for_containment() {
         let json_06 = with_ts("2026-10-15T12:00:00Z");
-        let key = Es256SigningKey::random(&mut P256OsRng);
+        let key = es256_key();
 
         let value: serde_json::Value = serde_json::from_str(&json_06).expect("must parse");
         let witness_key = value

@@ -66,10 +66,10 @@ informative:
     author:
       - ins: S. Mih
         org: Action State Group, Inc.
-    date: 2026-09-26
-    target: https://datatracker.ietf.org/doc/html/draft-mih-scitt-agent-action-capsule-05
+    date: 2026-11-24
+    target: https://datatracker.ietf.org/doc/html/draft-mih-scitt-agent-action-capsule-06
     seriesinfo:
-      Internet-Draft: draft-mih-scitt-agent-action-capsule-05
+      Internet-Draft: draft-mih-scitt-agent-action-capsule-06
   RFC6838:
   ISO10218-1:
     title: "Robotics -- Safety requirements -- Part 1: Industrial robots"

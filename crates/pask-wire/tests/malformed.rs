@@ -17,6 +17,16 @@ use pask_wire::{
 };
 use serde_json::{Value, json};
 
+/// Test-only random key setup. ed25519-dalek 3 uses rand_core 0.10, which the
+/// existing rand_core 0.6 `OsRng` does not satisfy. The same secure OS random
+/// source fills a fresh 32-byte seed, and the raw-seed constructor builds the
+/// key, exactly as `SigningKey::generate` does internally.
+fn random_test_signing_key() -> SigningKey {
+    let mut seed = [0u8; 32];
+    rand_core::RngCore::fill_bytes(&mut rand_core::OsRng, &mut seed);
+    SigningKey::from_bytes(&seed)
+}
+
 const REQUIRED_PATHS: &[&[&str]] = &[
     &["spec"],
     &["id"],
@@ -93,7 +103,7 @@ fn assert_payload_rejected(value: &Value) {
 
 fn valid_statement() -> (CoseSign1, SigningKey) {
     let payload = Payload::from_json_for_production(MINIMAL_VALID_PAYLOAD.as_bytes()).unwrap();
-    let key = SigningKey::generate(&mut rand_core::OsRng);
+    let key = random_test_signing_key();
     let bytes = produce_ed25519(&payload, payload.witness_key(), &key).unwrap();
     (parse_with_coset(&bytes), key)
 }

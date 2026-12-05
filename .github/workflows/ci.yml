@@ -81,12 +81,22 @@ jobs:
       # cargo-audit is pinned here. Dependabot updates Action SHAs; it does
       # not rewrite this installer line, so a newer auditor is a deliberate
       # edit.
+      #
+      # Ordinary fail-closed audit. scripts/audit_evidence.py runs the
+      # unfiltered `cargo audit` (JSON and text), keeps both outputs in full
+      # with the audit tool version, advisory database identity, commit and
+      # Cargo.lock hash, and fails on any vulnerability or on any tool,
+      # network or database failure. There is no exception path and no
+      # ignore list. The temporary RUSTSEC-2026-0620 exception (PR #131,
+      # expiring 2026-12-09T23:00:00Z) was retired by the PE-18 migration to
+      # curve25519-dalek 5.1.0 in the root workspace.
       - name: Audit dependencies
         if: matrix.os == 'ubuntu-latest'
         run: |
           set -euo pipefail
           cargo install cargo-audit --version 0.22.2 --locked
-          cargo audit
+          python3 scripts/audit_evidence.py self-test
+          python3 scripts/audit_evidence.py audit --evidence-dir audit-evidence
 
       - name: Check formatting
         run: cargo fmt --all -- --check
@@ -102,6 +112,15 @@ jobs:
 
       - name: Test ES256 features
         run: cargo test --workspace --features es256
+
+      - name: Keep audit evidence
+        if: always() && matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: audit-evidence-${{ github.sha }}
+          path: audit-evidence/
+          if-no-files-found: error
+          retention-days: 90
 
   ts-integration:
     name: TS Integration
@@ -129,7 +148,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
@@ -348,7 +367,7 @@ jobs:
 
       - name: Set up Python
         if: steps.filter.outputs.run == 'true'
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -633,3 +652,12 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: bash scripts/name_guard.sh --commits "$BASE_SHA".."$HEAD_SHA"
+
+      # Title and body are not commits and are not tracked files. The event
+      # payload is enough; an empty body is not an error. A denied token is.
+      - name: Scan pull-request title and body
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: bash scripts/name_guard.sh --pull-request

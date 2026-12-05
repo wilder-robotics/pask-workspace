@@ -1,0 +1,5 @@
+emit-base stable_vs_188 IDENTICAL files=6
+emit-head stable_vs_188 IDENTICAL files=6
+cross188 new verifies old all true
+cross188 new-verifies-old true_lines=12
+cross188 old-verifies-new true_lines=12

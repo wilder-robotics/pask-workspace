@@ -2,6 +2,8 @@
 /target/
 **/*.rs.bk
 Cargo.lock.tmp
+# Evidence written by scripts/audit_evidence.py (uploaded by CI, not committed)
+/audit-evidence/
 
 # IDE
 /.idea/
@@ -20,3 +22,6 @@ Thumbs.db
 *.p12
 *.pfx
 /secrets/
+
+# Checkout created by the external checker workflow. Not a member of this tree.
+/.scitt-verifier/

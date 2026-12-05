@@ -1,0 +1,16 @@
+Files /tmp/pe18-cmp/base/Cargo.lock and /tmp/pe18-cmp/head/Cargo.lock differ
+Files /tmp/pe18-cmp/base/crates/pask-adapter/Cargo.toml and /tmp/pe18-cmp/head/crates/pask-adapter/Cargo.toml differ
+Files /tmp/pe18-cmp/base/crates/pask-attest/Cargo.toml and /tmp/pe18-cmp/head/crates/pask-attest/Cargo.toml differ
+Files /tmp/pe18-cmp/base/crates/pask-site/Cargo.toml and /tmp/pe18-cmp/head/crates/pask-site/Cargo.toml differ
+Files /tmp/pe18-cmp/base/crates/pask-ts-client/Cargo.toml and /tmp/pe18-cmp/head/crates/pask-ts-client/Cargo.toml differ
+Files /tmp/pe18-cmp/base/crates/pask-ts-client/tests/e2e.rs and /tmp/pe18-cmp/head/crates/pask-ts-client/tests/e2e.rs differ
+Files /tmp/pe18-cmp/base/crates/pask-wire/Cargo.toml and /tmp/pe18-cmp/head/crates/pask-wire/Cargo.toml differ
+Files /tmp/pe18-cmp/base/crates/pask-wire/tests/cose_independent.rs and /tmp/pe18-cmp/head/crates/pask-wire/tests/cose_independent.rs differ
+Files /tmp/pe18-cmp/base/crates/pask-wire/tests/issue_30_66.rs and /tmp/pe18-cmp/head/crates/pask-wire/tests/issue_30_66.rs differ
+Files /tmp/pe18-cmp/base/crates/pask-wire/tests/malformed.rs and /tmp/pe18-cmp/head/crates/pask-wire/tests/malformed.rs differ
+Files /tmp/pe18-cmp/base/crates/pask-wire/tests/roundtrip.rs and /tmp/pe18-cmp/head/crates/pask-wire/tests/roundtrip.rs differ
+Files /tmp/pe18-cmp/base/crates/pask-wire-cli/Cargo.toml and /tmp/pe18-cmp/head/crates/pask-wire-cli/Cargo.toml differ
+Files /tmp/pe18-cmp/base/.github/workflows/ci.yml and /tmp/pe18-cmp/head/.github/workflows/ci.yml differ
+Files /tmp/pe18-cmp/base/.gitignore and /tmp/pe18-cmp/head/.gitignore differ
+Only in /tmp/pe18-cmp/head/scripts: audit_evidence.py
+Only in /tmp/pe18-cmp/base/scripts: audit_exception.py
