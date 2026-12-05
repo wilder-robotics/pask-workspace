@@ -19,5 +19,8 @@ pub use config::SiteConfig;
 pub use error::SiteError;
 pub use evidence::{EvidenceBundle, EvidenceFile};
 pub use pask_attest::clock::{Clock, FixedClock, SystemClock};
-pub use producer::{Ed25519SiteProducer, EngagementRequest, SiteProducer};
+pub use producer::{
+    Ed25519SiteProducer, EngagementRequest, HistoricalDeterministicIssuanceIds, IssuanceIdSource,
+    OsIssuanceIdSource, SiteProducer,
+};
 pub use reference::ReferenceSite;

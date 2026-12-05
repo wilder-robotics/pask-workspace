@@ -11,6 +11,11 @@ pub enum SiteError {
     #[error("evidence bundle engagement id does not match request engagement id")]
     EvidenceMismatch,
 
+    /// The issuance-id source failed. No receipt was signed, and the producer
+    /// does not substitute a deterministic identifier.
+    #[error("issuance identifier source failed before signing")]
+    IssuanceIdUnavailable,
+
     #[error("wire-format validation failed: {0}")]
     WireError(String),
 
