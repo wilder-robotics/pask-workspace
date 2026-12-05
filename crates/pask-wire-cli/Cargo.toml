@@ -36,7 +36,7 @@ es256 = ["pask-wire/es256"]
 [dependencies]
 anyhow = "1.0.98"
 clap = { version = "4.5.40", features = ["derive"] }
-ed25519-dalek = { version = "2.2.0", default-features = false, features = ["pem", "pkcs8"] }
+ed25519-dalek = { version = "3.0.0", default-features = false, features = ["zeroize", "pem", "pkcs8"] }
 pask-wire = { version = "0.2.0", path = "../pask-wire", features = ["std"] }
 
 [dev-dependencies]
