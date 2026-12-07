@@ -70,9 +70,65 @@ enum SiteClass {
 struct SiteEnvelope {
     id: String,
     digest: String,
-    #[serde(deserialize_with = "deserialize_required_option")]
-    geobounds: Option<String>,
-    temporal: Temporal,
+    /// Optional on 0.7. Absence, explicit null, and a string are different bytes.
+    #[serde(
+        default,
+        skip_serializing_if = "optional_member_is_absent",
+        deserialize_with = "deserialize_optional_member"
+    )]
+    geobounds: OptionalMember<String>,
+    /// Optional on 0.7. Absence is not rewritten to null or to an open window.
+    #[serde(
+        default,
+        skip_serializing_if = "optional_member_is_absent",
+        deserialize_with = "deserialize_optional_member"
+    )]
+    temporal: OptionalMember<Temporal>,
+}
+
+/// One optional outer member, with absence kept distinct from null and from a value.
+///
+/// `Absent` is omitted on output. `Null` is JSON null. `Present` is the value.
+/// A skipped absent member must not fall through to `serialize_none`, which
+/// would invent a null. A null must not use the absent path, which would drop it.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+enum OptionalMember<T> {
+    #[default]
+    Absent,
+    Null,
+    Present(T),
+}
+
+fn optional_member_is_absent<T>(member: &OptionalMember<T>) -> bool {
+    matches!(member, OptionalMember::Absent)
+}
+
+fn deserialize_optional_member<'de, D, T>(
+    deserializer: D,
+) -> core::result::Result<OptionalMember<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    match Option::<T>::deserialize(deserializer)? {
+        Some(value) => Ok(OptionalMember::Present(value)),
+        None => Ok(OptionalMember::Null),
+    }
+}
+
+impl<T: Serialize> Serialize for OptionalMember<T> {
+    fn serialize<S: serde::Serializer>(
+        &self,
+        serializer: S,
+    ) -> core::result::Result<S::Ok, S::Error> {
+        match self {
+            Self::Absent => Err(serde::ser::Error::custom(
+                "absent optional member must be omitted, not serialized",
+            )),
+            Self::Null => serializer.serialize_none(),
+            Self::Present(value) => value.serialize(serializer),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -935,10 +991,7 @@ impl Payload {
             }
         }
         validate_utc(&self.ts)?;
-        validate_optional_window(
-            self.site.envelope.temporal.starts.as_deref(),
-            self.site.envelope.temporal.ends.as_deref(),
-        )?;
+        validate_optional_envelope_members(self)?;
         let start = validate_utc(&self.engagement.window.start)?;
         let end = validate_utc(&self.engagement.window.end)?;
         if end < start {
@@ -1133,6 +1186,34 @@ fn validate_utc(value: &str) -> Result<OffsetDateTime> {
     }
     OffsetDateTime::parse(value, &Rfc3339)
         .map_err(|_| Error::Validation("timestamp must be valid RFC 3339"))
+}
+
+/// `geobounds` and `temporal` may be omitted only on 0.7.
+///
+/// A present `temporal` null is not an omission and is not an open window.
+/// Inner `starts` and `ends` nulls keep their existing open-ended meaning.
+fn validate_optional_envelope_members(payload: &Payload) -> Result<()> {
+    if payload.spec != SPEC_VERSION_07 {
+        if matches!(&payload.site.envelope.geobounds, OptionalMember::Absent) {
+            return Err(Error::Validation(
+                "0.5 and 0.6 require site.envelope.geobounds",
+            ));
+        }
+        if matches!(&payload.site.envelope.temporal, OptionalMember::Absent) {
+            return Err(Error::Validation(
+                "0.5 and 0.6 require site.envelope.temporal",
+            ));
+        }
+    }
+    match &payload.site.envelope.temporal {
+        OptionalMember::Absent => Ok(()),
+        OptionalMember::Null => Err(Error::Validation(
+            "site.envelope.temporal must be an object when present",
+        )),
+        OptionalMember::Present(temporal) => {
+            validate_optional_window(temporal.starts.as_deref(), temporal.ends.as_deref())
+        }
+    }
 }
 
 fn validate_optional_window(starts: Option<&str>, ends: Option<&str>) -> Result<()> {
