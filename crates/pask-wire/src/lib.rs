@@ -50,6 +50,8 @@ mod payload;
 mod receipt;
 #[cfg(feature = "alloc")]
 pub mod testvectors;
+#[cfg(feature = "alloc")]
+mod transport;
 
 #[cfg(feature = "alloc")]
 pub use canonical_example::{canonical_example, canonical_example_06, canonical_example_07};
@@ -78,6 +80,8 @@ pub use receipt::{
     Receipt, VDP_LABEL, VDS_LABEL, VerifiedInclusion, attached_receipts, leaf_hash,
     verify_inclusion,
 };
+#[cfg(feature = "alloc")]
+pub use transport::wrap_cose_sign1_tag18;
 
 #[cfg(feature = "alloc")]
 mod receipt_cbor;
