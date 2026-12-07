@@ -32,8 +32,7 @@ use pask_wire::Payload;
 const HISTORICAL_RES_001_ID: &str = "uuid:c1ef2f30-0839-4d95-a699-fd7f6a6b8be2";
 
 /// SHA-256 of the signed RES-001 receipt produced by the base constructor
-/// above, fixed clock `2026-10-15T14:00:00Z`, length 2058 bytes, when the
-/// evidence files still have their committed LF bytes.
+/// above, fixed clock `2026-10-15T14:00:00Z`, length 2058 bytes.
 const BASE_RES_001_RECEIPT_SHA256: &str =
     "sha256:1d0cd4b04812fe54d6c6dfcc50ada6f54d8fe2177a1c961709004cb9c7dada2e";
 
@@ -241,13 +240,9 @@ fn injected_ids_are_signed_and_a_later_failure_does_not_fall_back() {
     assert!(matches!(second, SiteError::IssuanceIdUnavailable));
 }
 
-/// Historical control. The issuance id matches the base receipt.
-/// It is not evidence that `Ed25519SiteProducer::new` is deterministic.
-///
-/// The full signed blob also depends on the evidence file bytes. Those
-/// `.txt` fixtures are not marked `eol=lf`, so a Windows checkout can
-/// rewrite them and change the evidence digest. When the files still match
-/// the committed bytes, the receipt must match the base capture.
+/// Historical control. The issuance id and the signed receipt match the
+/// base capture. It is not evidence that `Ed25519SiteProducer::new` is
+/// deterministic.
 #[test]
 fn historical_deterministic_source_reproduces_base_receipt() {
     let (producer, verifying) = common::producer();
@@ -261,14 +256,20 @@ fn historical_deterministic_source_reproduces_base_receipt() {
 
     let observation_01 = include_bytes!("../fixtures/res-001/evidence/files/observation-01.txt");
     let observation_02 = include_bytes!("../fixtures/res-001/evidence/files/observation-02.txt");
-    if pask_wire::sha256_prefixed(observation_01) == OBSERVATION_01_SHA256
-        && pask_wire::sha256_prefixed(observation_02) == OBSERVATION_02_SHA256
-    {
-        assert_eq!(
-            pask_wire::sha256_prefixed(&first),
-            BASE_RES_001_RECEIPT_SHA256
-        );
-    }
+    assert_eq!(
+        pask_wire::sha256_prefixed(observation_01),
+        OBSERVATION_01_SHA256,
+        "observation-01.txt must be the committed 61-byte LF file"
+    );
+    assert_eq!(
+        pask_wire::sha256_prefixed(observation_02),
+        OBSERVATION_02_SHA256,
+        "observation-02.txt must be the committed 61-byte LF file"
+    );
+    assert_eq!(
+        pask_wire::sha256_prefixed(&first),
+        BASE_RES_001_RECEIPT_SHA256
+    );
 }
 
 #[test]

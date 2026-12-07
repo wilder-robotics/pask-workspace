@@ -9,3 +9,6 @@
 *.sh        text eol=lf
 *.yml       text eol=lf
 *.yaml      text eol=lf
+# RES-001 observations stay LF at checkout. These two paths only.
+crates/pask-site/fixtures/res-001/evidence/files/observation-01.txt text eol=lf
+crates/pask-site/fixtures/res-001/evidence/files/observation-02.txt text eol=lf
