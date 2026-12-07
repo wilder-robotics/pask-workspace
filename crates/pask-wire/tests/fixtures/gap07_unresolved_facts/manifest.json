@@ -1,0 +1,23 @@
+{
+  "origin": "PUBLIC SYNTHETIC TEST seeds 0x47*32 (issuer), 0x61*32 (service A) and 0x62*32 (service B). Simulated inputs only; no key here has an authenticated origin.",
+  "independence": "Python cbor2/hashlib/cryptography; no Rust producer/verifier helpers",
+  "scope": "Bounded reporting of unresolved Issuer-published facts. Not retrieval, positive resolution, conformance or external interoperability.",
+  "generation": "python3 crates/pask-wire/tests/fixtures/gap07_unresolved_facts/generate.py",
+  "files": {
+    "issuer-key.bin": "63ed95d660e07cb98ff0e163db81e165d32e0ff9717c6c430a477d6946c99614",
+    "service-a-key.bin": "a3c761e56d55f45e06a31c3c7e32f79cfba417d3e2e2397767ef5a453f35ffe7",
+    "service-b-key.bin": "2d3bb9ef976d407955e4188df05c25f511cd1fe3c85fe70fc221c4d8f8e66261",
+    "direct-statement.cbor": "9fcf62e25d4d843f9a9db81616f2aff36fa04ccf17781bdb87fd1bf523f8d51a",
+    "direct-candidate.cbor": "c413551d91adf2d86b12e94fb9298a9ca06b162211f61b9659159a538170e11a",
+    "direct-receipt-a.cbor": "abaa62db2137e01437caad3b7d66467fc37782e790584107c88c544037437ebc",
+    "direct-transparent.cbor": "b68a2f7de5208c0586c7b98b3f4cabf57ced75af6488c6978f9cc978bfd4dc1e",
+    "delegated-statement.cbor": "2b2ecbb0c7c9b83a63d248e21e736dff3dfa00d6206d86f6d6c534592e5bdfc6",
+    "delegated-candidate.cbor": "85fe00c4ab53cf4279064a9227123ccb7c7139afcaa1b6425cd18dd3a13e02d5",
+    "delegated-receipt-a.cbor": "b681735c748882bad62ff5abb83feb39c583c44bae4bc7f1afdbc60531bf6a0a",
+    "delegated-receipt-b.cbor": "56e6b446ce5102c8297cccbb18a7463514e08687701c42499c752776981fb0e9",
+    "delegated-transparent.cbor": "7257ecb1e44662ff2467c01a824c9a62c5072c092dbb31110436494bf2296442",
+    "delegated-transparent-two-services.cbor": "498e6827400e1333ad6f5878ed4cc1a631b1d57fd2e70dcfbd0dbccc2fc67211",
+    "delegated-transparent-opaque-attachment.cbor": "7c39677b83e5395d3a33a4a020f67506c35eaf7cbc988c1785cd5d6c4ad15e68",
+    "unparseable-payload-transparent.cbor": "4a4715d42215d2b7bcd9890115f7fa40e313098cd1eaab97b42416590eb965bc"
+  }
+}

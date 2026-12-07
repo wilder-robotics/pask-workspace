@@ -1,0 +1,2443 @@
+{
+  "title": "GAP07-03 case inventory for unresolved Issuer-published facts (F45)",
+  "status": "Expectations stated before the reporting behavior was implemented or run. Not program output.",
+  "scope": "Bounded reporting only. No case demonstrates retrieval, positive resolution, conformance or external interoperability. No case expects acceptance.",
+  "vocabulary": {
+    "dimension_status": [
+      "passed",
+      "failed",
+      "unsupported",
+      "unestablished",
+      "not-evaluated"
+    ],
+    "fact_kind": [
+      "delegation-credential",
+      "service-affiliation-disclosure"
+    ],
+    "fact_applicability": [
+      "applicable",
+      "not-applicable",
+      "not-evaluated"
+    ],
+    "fact_outcome": [
+      "undetermined",
+      "not-applicable",
+      "not-evaluated"
+    ],
+    "fact_reason": [
+      "not-attempted",
+      "unreachable",
+      "retrieved-absent",
+      "unreadable"
+    ],
+    "fact_origin": [
+      "internal-not-attempted",
+      "caller-reported-failure"
+    ],
+    "service_identifier_standing": [
+      "unauthenticated",
+      "associated-under-caller-asserted-trust"
+    ],
+    "affiliation_scope": [
+      "per-attached-receipt",
+      "no-attached-receipts",
+      "not-evaluated"
+    ],
+    "metadata_input": [
+      "none-supplied",
+      "all-applied",
+      "some-rejected",
+      "excess-rejected"
+    ],
+    "metadata_disposition": [
+      "applied",
+      "mismatched",
+      "duplicate",
+      "excess",
+      "fact-not-applicable",
+      "context-not-evaluated",
+      "malformed"
+    ]
+  },
+  "inputs": {
+    "fixture_directory": "crates/pask-wire/tests/fixtures/gap07_unresolved_facts",
+    "keys": "PUBLIC SYNTHETIC TEST keys from manifest.json. Caller-authenticated trust inputs in these cases are conditional synthetic assertions, not independent authentication.",
+    "services": {
+      "a": {
+        "identity": "https://ts-a.example.test",
+        "key": "service-a-key.bin"
+      },
+      "b": {
+        "identity": "https://ts-b.example.test",
+        "key": "service-b-key.bin"
+      }
+    },
+    "binding": "In a metadata item, 'this' means the value of the current call: SHA-256 of the exact presented statement file, the case's Issuer text, and the case's issuer key file. Any other value is used literally (a fixture file name for 'statement' and 'issuer_key').",
+    "evaluation": "Issuer key and service rows are valid from 100 until 200 and evaluated at 150 under ValidAtEvaluationTimeV1. The application-policy input is None in every case."
+  },
+  "invariants_for_every_case": [
+    "whole_profile_assurance is unestablished",
+    "no fact outcome is positive: the outcome type has no resolved, authorized, affiliated or unaffiliated value",
+    "an Undetermined fact changes no signature, key-trust, Receipt or prerequisite dimension"
+  ],
+  "cases": [
+    {
+      "id": "both-facts-internal-not-attempted",
+      "purpose": "No caller metadata. Both facts are Undetermined with the internal NotAttempted default; never Absent.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "none-supplied",
+        "metadata": []
+      }
+    },
+    {
+      "id": "delegation-caller-reported-not-attempted",
+      "purpose": "Caller reports delegation-credential resolution failure 'not-attempted'. Delegated authorization is Undetermined.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "delegation-credential",
+          "reason": "not-attempted",
+          "attachment_index": null,
+          "service_identity": null,
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "caller-reported-failure",
+          "applied_metadata_index": 0,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "all-applied",
+        "metadata": [
+          {
+            "disposition": "applied",
+            "code": "caller_reported_failure_applied_not_authenticated"
+          }
+        ]
+      }
+    },
+    {
+      "id": "delegation-caller-reported-unreachable",
+      "purpose": "Caller reports delegation-credential resolution failure 'unreachable'. Delegated authorization is Undetermined.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "delegation-credential",
+          "reason": "unreachable",
+          "attachment_index": null,
+          "service_identity": null,
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "unreachable",
+          "origin": "caller-reported-failure",
+          "applied_metadata_index": 0,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "all-applied",
+        "metadata": [
+          {
+            "disposition": "applied",
+            "code": "caller_reported_failure_applied_not_authenticated"
+          }
+        ]
+      }
+    },
+    {
+      "id": "delegation-caller-reported-retrieved-absent",
+      "purpose": "Caller reports delegation-credential resolution failure 'retrieved-absent'. Delegated authorization is Undetermined.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "delegation-credential",
+          "reason": "retrieved-absent",
+          "attachment_index": null,
+          "service_identity": null,
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "retrieved-absent",
+          "origin": "caller-reported-failure",
+          "applied_metadata_index": 0,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "all-applied",
+        "metadata": [
+          {
+            "disposition": "applied",
+            "code": "caller_reported_failure_applied_not_authenticated"
+          }
+        ]
+      }
+    },
+    {
+      "id": "delegation-caller-reported-unreadable",
+      "purpose": "Caller reports delegation-credential resolution failure 'unreadable'. Delegated authorization is Undetermined.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "delegation-credential",
+          "reason": "unreadable",
+          "attachment_index": null,
+          "service_identity": null,
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "unreadable",
+          "origin": "caller-reported-failure",
+          "applied_metadata_index": 0,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "all-applied",
+        "metadata": [
+          {
+            "disposition": "applied",
+            "code": "caller_reported_failure_applied_not_authenticated"
+          }
+        ]
+      }
+    },
+    {
+      "id": "affiliation-caller-reported-not-attempted",
+      "purpose": "Caller reports service-affiliation disclosure resolution failure 'not-attempted' for attachment 0. Standing is Undetermined, never unaffiliated.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "not-attempted",
+          "attachment_index": 0,
+          "service_identity": "https://ts-a.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "caller-reported-failure",
+            "applied_metadata_index": 0,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "all-applied",
+        "metadata": [
+          {
+            "disposition": "applied",
+            "code": "caller_reported_failure_applied_not_authenticated"
+          }
+        ]
+      }
+    },
+    {
+      "id": "affiliation-caller-reported-unreachable",
+      "purpose": "Caller reports service-affiliation disclosure resolution failure 'unreachable' for attachment 0. Standing is Undetermined, never unaffiliated.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "unreachable",
+          "attachment_index": 0,
+          "service_identity": "https://ts-a.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "unreachable",
+            "origin": "caller-reported-failure",
+            "applied_metadata_index": 0,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "all-applied",
+        "metadata": [
+          {
+            "disposition": "applied",
+            "code": "caller_reported_failure_applied_not_authenticated"
+          }
+        ]
+      }
+    },
+    {
+      "id": "affiliation-caller-reported-retrieved-absent",
+      "purpose": "Caller reports service-affiliation disclosure resolution failure 'retrieved-absent' for attachment 0. Standing is Undetermined, never unaffiliated.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "retrieved-absent",
+          "attachment_index": 0,
+          "service_identity": "https://ts-a.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "retrieved-absent",
+            "origin": "caller-reported-failure",
+            "applied_metadata_index": 0,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "all-applied",
+        "metadata": [
+          {
+            "disposition": "applied",
+            "code": "caller_reported_failure_applied_not_authenticated"
+          }
+        ]
+      }
+    },
+    {
+      "id": "affiliation-caller-reported-unreadable",
+      "purpose": "Caller reports service-affiliation disclosure resolution failure 'unreadable' for attachment 0. Standing is Undetermined, never unaffiliated.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "unreadable",
+          "attachment_index": 0,
+          "service_identity": "https://ts-a.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "unreadable",
+            "origin": "caller-reported-failure",
+            "applied_metadata_index": 0,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "all-applied",
+        "metadata": [
+          {
+            "disposition": "applied",
+            "code": "caller_reported_failure_applied_not_authenticated"
+          }
+        ]
+      }
+    },
+    {
+      "id": "both-facts-caller-reported",
+      "purpose": "One caller-reported failure per fact, each bound to its own fact. Neither replaces the other.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "delegation-credential",
+          "reason": "unreachable",
+          "attachment_index": null,
+          "service_identity": null,
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        },
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "unreadable",
+          "attachment_index": 0,
+          "service_identity": "https://ts-a.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "unreachable",
+          "origin": "caller-reported-failure",
+          "applied_metadata_index": 0,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "unreadable",
+            "origin": "caller-reported-failure",
+            "applied_metadata_index": 1,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "all-applied",
+        "metadata": [
+          {
+            "disposition": "applied",
+            "code": "caller_reported_failure_applied_not_authenticated"
+          },
+          {
+            "disposition": "applied",
+            "code": "caller_reported_failure_applied_not_authenticated"
+          }
+        ]
+      }
+    },
+    {
+      "id": "direct-witness-delegation-not-applicable",
+      "purpose": "DIRECT_WITNESS payload. The delegation fact is NotApplicable; that is not key-ownership or hardware assurance. Affiliation stays Undetermined.",
+      "statement": "direct-transparent.cbor",
+      "issuer": "key:tee:res-001-witness-01",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "not-applicable",
+          "outcome": "not-applicable",
+          "reason": null,
+          "origin": null,
+          "applied_metadata_index": null,
+          "code": "direct_witness_delegation_not_applicable_not_ownership_or_hardware_assurance"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "none-supplied",
+        "metadata": []
+      }
+    },
+    {
+      "id": "direct-witness-delegation-metadata-not-applied",
+      "purpose": "A caller-reported delegation failure for a DIRECT_WITNESS statement is reported as an input finding and does not turn NotApplicable into Undetermined.",
+      "statement": "direct-transparent.cbor",
+      "issuer": "key:tee:res-001-witness-01",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "delegation-credential",
+          "reason": "unreachable",
+          "attachment_index": null,
+          "service_identity": null,
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "not-applicable",
+          "outcome": "not-applicable",
+          "reason": null,
+          "origin": null,
+          "applied_metadata_index": null,
+          "code": "direct_witness_delegation_not_applicable_not_ownership_or_hardware_assurance"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "some-rejected",
+        "metadata": [
+          {
+            "disposition": "fact-not-applicable",
+            "code": "fact_not_applicable_in_this_call"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mismatch-statement-digest",
+      "purpose": "Metadata bound to the digest of different statement bytes (the same statement without its Receipt) is not applied.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "delegation-credential",
+          "reason": "unreachable",
+          "attachment_index": null,
+          "service_identity": null,
+          "binding": {
+            "statement": "delegated-statement.cbor",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "some-rejected",
+        "metadata": [
+          {
+            "disposition": "mismatched",
+            "code": "statement_sha256_mismatch"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mismatch-issuer-text",
+      "purpose": "Metadata bound to a different Issuer text is not applied.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "delegation-credential",
+          "reason": "retrieved-absent",
+          "attachment_index": null,
+          "service_identity": null,
+          "binding": {
+            "statement": "this",
+            "issuer": "https://issuer.example.test/other",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "some-rejected",
+        "metadata": [
+          {
+            "disposition": "mismatched",
+            "code": "issuer_text_mismatch"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mismatch-issuer-key",
+      "purpose": "Metadata bound to different Ed25519 key bytes than the issuer key supplied to this call is not applied.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "unreadable",
+          "attachment_index": 0,
+          "service_identity": "https://ts-a.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "service-a-key.bin"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "some-rejected",
+        "metadata": [
+          {
+            "disposition": "mismatched",
+            "code": "issuer_key_mismatch"
+          }
+        ]
+      }
+    },
+    {
+      "id": "malformed-kind-context",
+      "purpose": "A delegation item carrying attachment context and an affiliation item lacking it are malformed inputs; neither is applied.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "delegation-credential",
+          "reason": "unreachable",
+          "attachment_index": 0,
+          "service_identity": "https://ts-a.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        },
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "unreachable",
+          "attachment_index": null,
+          "service_identity": null,
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "some-rejected",
+        "metadata": [
+          {
+            "disposition": "malformed",
+            "code": "delegation_item_must_not_carry_attachment_context"
+          },
+          {
+            "disposition": "malformed",
+            "code": "affiliation_item_requires_attachment_context"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mismatch-attachment-index",
+      "purpose": "An affiliation item for an attachment index that does not exist in this statement is not applied.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "unreachable",
+          "attachment_index": 1,
+          "service_identity": "https://ts-a.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "some-rejected",
+        "metadata": [
+          {
+            "disposition": "mismatched",
+            "code": "attachment_index_out_of_range"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mismatch-service-identity",
+      "purpose": "An affiliation item whose service-identity text differs from the attachment's decoded text is not applied.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "unreachable",
+          "attachment_index": 0,
+          "service_identity": "https://ts-b.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "some-rejected",
+        "metadata": [
+          {
+            "disposition": "mismatched",
+            "code": "service_identity_mismatch"
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-services-swapped-binding",
+      "purpose": "Two attachments. Items whose index and service-identity text are swapped match neither attachment.",
+      "statement": "delegated-transparent-two-services.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "unreachable",
+          "attachment_index": 0,
+          "service_identity": "https://ts-b.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        },
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "unreachable",
+          "attachment_index": 1,
+          "service_identity": "https://ts-a.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          },
+          {
+            "structure": "passed",
+            "ts_signature": "failed",
+            "inclusion": "unestablished",
+            "acceptable_for_registration": "unestablished"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          },
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 1,
+            "service_identity": "https://ts-b.example.test",
+            "service_identifier_standing": "unauthenticated"
+          }
+        ],
+        "metadata_input": "some-rejected",
+        "metadata": [
+          {
+            "disposition": "mismatched",
+            "code": "service_identity_mismatch"
+          },
+          {
+            "disposition": "mismatched",
+            "code": "service_identity_mismatch"
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-services-one-applied",
+      "purpose": "A caller-reported failure for attachment 1 applies to attachment 1 only. Attachment 0 keeps the internal default; the untrusted extra Receipt does not defeat the qualifying one.",
+      "statement": "delegated-transparent-two-services.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "unreachable",
+          "attachment_index": 1,
+          "service_identity": "https://ts-b.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          },
+          {
+            "structure": "passed",
+            "ts_signature": "failed",
+            "inclusion": "unestablished",
+            "acceptable_for_registration": "unestablished"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          },
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "unreachable",
+            "origin": "caller-reported-failure",
+            "applied_metadata_index": 0,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 1,
+            "service_identity": "https://ts-b.example.test",
+            "service_identifier_standing": "unauthenticated"
+          }
+        ],
+        "metadata_input": "all-applied",
+        "metadata": [
+          {
+            "disposition": "applied",
+            "code": "caller_reported_failure_applied_not_authenticated"
+          }
+        ]
+      }
+    },
+    {
+      "id": "duplicate-delegation-items",
+      "purpose": "Two items bound to the same delegation fact are both reported as duplicates. Neither reason is applied.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "delegation-credential",
+          "reason": "unreachable",
+          "attachment_index": null,
+          "service_identity": null,
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        },
+        {
+          "kind": "delegation-credential",
+          "reason": "unreadable",
+          "attachment_index": null,
+          "service_identity": null,
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "some-rejected",
+        "metadata": [
+          {
+            "disposition": "duplicate",
+            "code": "duplicate_fact_binding"
+          },
+          {
+            "disposition": "duplicate",
+            "code": "duplicate_fact_binding"
+          }
+        ]
+      }
+    },
+    {
+      "id": "duplicate-affiliation-items",
+      "purpose": "Two items bound to the same attachment's affiliation fact are both duplicates; the other attachment and the delegation fact are untouched.",
+      "statement": "delegated-transparent-two-services.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "unreachable",
+          "attachment_index": 0,
+          "service_identity": "https://ts-a.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        },
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "retrieved-absent",
+          "attachment_index": 0,
+          "service_identity": "https://ts-a.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          },
+          {
+            "structure": "passed",
+            "ts_signature": "failed",
+            "inclusion": "unestablished",
+            "acceptable_for_registration": "unestablished"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          },
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 1,
+            "service_identity": "https://ts-b.example.test",
+            "service_identifier_standing": "unauthenticated"
+          }
+        ],
+        "metadata_input": "some-rejected",
+        "metadata": [
+          {
+            "disposition": "duplicate",
+            "code": "duplicate_fact_binding"
+          },
+          {
+            "disposition": "duplicate",
+            "code": "duplicate_fact_binding"
+          }
+        ]
+      }
+    },
+    {
+      "id": "excess-items",
+      "purpose": "More items than one delegation item plus one per attachment. No item is applied.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "delegation-credential",
+          "reason": "unreachable",
+          "attachment_index": null,
+          "service_identity": null,
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        },
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "unreachable",
+          "attachment_index": 0,
+          "service_identity": "https://ts-a.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        },
+        {
+          "kind": "delegation-credential",
+          "reason": "unreadable",
+          "attachment_index": null,
+          "service_identity": null,
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "excess-rejected",
+        "metadata": [
+          {
+            "disposition": "excess",
+            "code": "excess_fact_metadata_items"
+          },
+          {
+            "disposition": "excess",
+            "code": "excess_fact_metadata_items"
+          },
+          {
+            "disposition": "excess",
+            "code": "excess_fact_metadata_items"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-receipt",
+      "purpose": "Valid issuer signature, no attached Receipt. Registration stays unestablished; there is no attachment to carry an affiliation fact, and nothing is inferred from that.",
+      "statement": "delegated-statement.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "unestablished",
+          "pser_prerequisites": "unestablished",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "no-attached-receipts",
+        "service_affiliations": [],
+        "metadata_input": "none-supplied",
+        "metadata": []
+      }
+    },
+    {
+      "id": "no-receipt-affiliation-metadata",
+      "purpose": "An affiliation item cannot bind to an attachment that is not there.",
+      "statement": "delegated-statement.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "unreachable",
+          "attachment_index": 0,
+          "service_identity": "https://ts-a.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "unestablished",
+          "pser_prerequisites": "unestablished",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "no-attached-receipts",
+        "service_affiliations": [],
+        "metadata_input": "some-rejected",
+        "metadata": [
+          {
+            "disposition": "mismatched",
+            "code": "attachment_index_out_of_range"
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-attachment-blocked",
+      "purpose": "One qualifying Receipt plus one undecodable attachment in a well-formed container. The undecodable attachment's affiliation context is blocked, not assumed absent or resolved.",
+      "statement": "delegated-transparent-opaque-attachment.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "service-affiliation-disclosure",
+          "reason": "unreachable",
+          "attachment_index": 1,
+          "service_identity": "https://ts-a.example.test",
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "passed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          },
+          {
+            "structure": "failed",
+            "ts_signature": "not-evaluated",
+            "inclusion": "not-evaluated",
+            "acceptable_for_registration": "unestablished"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          },
+          {
+            "applicability": "not-evaluated",
+            "outcome": "not-evaluated",
+            "reason": null,
+            "origin": null,
+            "applied_metadata_index": null,
+            "code": "service_identity_not_parseable_blocked",
+            "attachment_index": 1,
+            "service_identity": null,
+            "service_identifier_standing": null
+          }
+        ],
+        "metadata_input": "some-rejected",
+        "metadata": [
+          {
+            "disposition": "context-not-evaluated",
+            "code": "fact_context_not_evaluated"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unparseable-payload-blocked",
+      "purpose": "Payload bytes are not a PSER payload. The primitive issuer signature and the Receipt remain valid; both fact contexts are blocked and combined prerequisites fail.",
+      "statement": "unparseable-payload-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "delegation-credential",
+          "reason": "unreachable",
+          "attachment_index": null,
+          "service_identity": null,
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "this"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "not-evaluated",
+          "payload": "failed",
+          "headers": "not-evaluated",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "passed",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "failed",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "not-evaluated",
+          "outcome": "not-evaluated",
+          "reason": null,
+          "origin": null,
+          "applied_metadata_index": null,
+          "code": "fact_context_not_parseable_blocked"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "not-evaluated",
+            "outcome": "not-evaluated",
+            "reason": null,
+            "origin": null,
+            "applied_metadata_index": null,
+            "code": "fact_context_not_parseable_blocked",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "some-rejected",
+        "metadata": [
+          {
+            "disposition": "context-not-evaluated",
+            "code": "fact_context_not_evaluated"
+          }
+        ]
+      }
+    },
+    {
+      "id": "local-simulation",
+      "purpose": "LocalSimulation trust inputs. Primitive checks pass, registration is not established, the service identifier stays unauthenticated, and both facts stay Undetermined.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": "issuer-key.bin",
+        "issuer_origin": "local-simulation",
+        "service_origin": "local-simulation",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "passed",
+          "issuer_key_association": "passed",
+          "issuer_identity_trust": "unestablished",
+          "acceptable_receipt_condition": "unestablished",
+          "pser_prerequisites": "unestablished",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "unestablished"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "unauthenticated"
+          }
+        ],
+        "metadata_input": "none-supplied",
+        "metadata": []
+      }
+    },
+    {
+      "id": "issuer-key-not-supplied",
+      "purpose": "No issuer key input. The signature is unestablished, the delegation fact stays Undetermined by internal default, and caller metadata cannot bind without the key supplied to this call.",
+      "statement": "delegated-transparent.cbor",
+      "issuer": "https://issuer.example.test/gap07-03",
+      "trust": {
+        "issuer_key": null,
+        "issuer_origin": "caller-authenticated-external",
+        "service_origin": "caller-authenticated-external",
+        "trusted_services": [
+          "a"
+        ]
+      },
+      "metadata": [
+        {
+          "kind": "delegation-credential",
+          "reason": "unreachable",
+          "attachment_index": null,
+          "service_identity": null,
+          "binding": {
+            "statement": "this",
+            "issuer": "this",
+            "issuer_key": "issuer-key.bin"
+          }
+        }
+      ],
+      "expect": {
+        "dimensions": {
+          "entry_point": "passed",
+          "outer_structure": "passed",
+          "profile_support": "passed",
+          "payload": "passed",
+          "headers": "passed",
+          "issuer_signature": "unestablished",
+          "issuer_key_association": "unestablished",
+          "issuer_identity_trust": "unestablished",
+          "acceptable_receipt_condition": "passed",
+          "pser_prerequisites": "unestablished",
+          "whole_profile_assurance": "unestablished"
+        },
+        "receipts": [
+          {
+            "structure": "passed",
+            "ts_signature": "passed",
+            "inclusion": "passed",
+            "acceptable_for_registration": "passed"
+          }
+        ],
+        "delegation": {
+          "applicability": "applicable",
+          "outcome": "undetermined",
+          "reason": "not-attempted",
+          "origin": "internal-not-attempted",
+          "applied_metadata_index": null,
+          "code": "delegated_authorization_undetermined"
+        },
+        "affiliation_scope": "per-attached-receipt",
+        "service_affiliations": [
+          {
+            "applicability": "applicable",
+            "outcome": "undetermined",
+            "reason": "not-attempted",
+            "origin": "internal-not-attempted",
+            "applied_metadata_index": null,
+            "code": "service_affiliation_undetermined_not_unaffiliated",
+            "attachment_index": 0,
+            "service_identity": "https://ts-a.example.test",
+            "service_identifier_standing": "associated-under-caller-asserted-trust"
+          }
+        ],
+        "metadata_input": "some-rejected",
+        "metadata": [
+          {
+            "disposition": "mismatched",
+            "code": "issuer_key_not_supplied_to_this_call"
+          }
+        ]
+      }
+    }
+  ]
+}
