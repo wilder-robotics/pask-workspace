@@ -13,20 +13,40 @@ disagrees with it, believe KNOWN-LIMITATIONS.md.
 
 ## About this repository
 
-- **Posted Internet-Draft:** [Revision -06 on IETF Datatracker](https://datatracker.ietf.org/doc/draft-wilder-scitt-physical-site-engage-receipt/06/), posted November 1, 2026. It is an individual submission, not a working-group document or an IETF standard.
-- **Receipt profile:** `wilder.pser/0.7`, unchanged from revision -05.
-- **Published Rust crates:** `pask-wire`, `pask-attest`, and `pask-wire-cli` remain at `0.2.0`. Revision -06 did not require a software release.
+- **Posted Internet-Draft:** [Revision -07 on IETF Datatracker](https://datatracker.ietf.org/doc/draft-wilder-scitt-physical-site-engage-receipt/07/), posted December 6, 2026 ([posted text](https://www.ietf.org/archive/id/draft-wilder-scitt-physical-site-engage-receipt-07.txt)). It is an individual submission, not a working-group document or an IETF standard. Revision -06 was posted November 1, 2026.
+- **Receipt profile:** `wilder.pser/0.7`, the same profile identifier as revisions -05 and -06.
+- **Published Rust crates:** `pask-wire`, `pask-attest`, and `pask-wire-cli` remain at `0.2.0`. No software release accompanies revision -06 or revision -07.
 
-The [Markdown source in this repository](docs/draft-wilder-scitt-physical-site-engage-receipt-05.md)
-is historical revision -05, kept as continuity and source evidence. It is not
-the latest posted baseline. Use the Datatracker link above to read -06.
+This repository carries two Markdown sources, and
+[`docs/current-draft.json`](docs/current-draft.json) says which is which:
 
-`scripts/revision_guard.sh` selects that single in-tree `docs/draft-*-NN.md`
-file and requires its filename in the `KNOWN-LIMITATIONS.md` "Applies to"
-row. It also compares the profile-identifier row with `SPEC_VERSION`. This
-page does not retarget the guard. Older sentences that say "proposed",
-"candidate", or "local" for the in-tree 0.7 path keep those historical
-labels.
+- [`draft-wilder-scitt-physical-site-engage-receipt-07.md`](docs/draft-wilder-scitt-physical-site-engage-receipt-07.md)
+  is the active source. It is the accepted -07 Markdown, imported unchanged.
+- [`draft-wilder-scitt-physical-site-engage-receipt-05.md`](docs/draft-wilder-scitt-physical-site-engage-receipt-05.md)
+  is historical revision -05, kept unchanged at its path as continuity and
+  source evidence. It is not the posted baseline and it is not a fallback.
+
+Revision -06 is not in this tree. Read it on Datatracker.
+
+The manifest records the size and SHA-256 of both sources and of the posted
+-07 text. `scripts/check_current_draft.py` requires the manifest in one exact
+serialization, requires `docs/` to hold exactly those two drafts, and checks
+each source against its recorded size and hash. The revision guard, the two
+Rust document tests, the Python document checker, and the draft CI job all
+read the active source through that selection and stop if it does not hold.
+
+Those checks are bounded. They compare the one payload figure in -07 with the
+0.7 example the code emits, after unfolding the figure's RFC 8792 line
+wrapping, and they account for every fenced block in the document. They do
+not fetch the posted text, they do not compare a rendering of the Markdown
+with the posted text, and they do not check the document's normative prose
+against the code. Passing them is not conformance to -07.
+
+`scripts/revision_guard.sh` requires the active source's filename in the
+`KNOWN-LIMITATIONS.md` "Applies to" row. It also compares the
+profile-identifier row with `SPEC_VERSION`, which is a separate matter from
+the document target. Older sentences that say "proposed", "candidate", or
+"local" for the in-tree 0.7 path keep those historical labels.
 
 The code's profile constant `SPEC_VERSION` remains `wilder.pser/0.5`. The
 library also accepts `wilder.pser/0.6` and `wilder.pser/0.7` inputs under
@@ -86,7 +106,9 @@ or that the described event happened.
 ```
 pask-workspace/
 ├── docs/
-│   └── draft-wilder-scitt-physical-site-engage-receipt-05.md
+│   ├── current-draft.json                                       selects the active source
+│   ├── draft-wilder-scitt-physical-site-engage-receipt-07.md    active
+│   └── draft-wilder-scitt-physical-site-engage-receipt-05.md    historical
 ├── crates/
 │   ├── pask-wire/          Apache-2.0, crates.io 0.2.0
 │   ├── pask-attest/        Apache-2.0, crates.io 0.2.0
@@ -112,8 +134,8 @@ pask-workspace/
 └── Cargo.toml              workspace default version 0.1.0
 ```
 
-There is no `draft/` directory. RFCXML is generated in CI from the Markdown
-under `docs/` and is not committed. There is no separate
+There is no `draft/` directory. RFCXML is generated in CI from the active
+Markdown source under `docs/` and is not committed. There is no separate
 `pask-conformance-vectors` repository. The vectors that exist are in this
 tree, described below.
 
