@@ -18,7 +18,15 @@ disagrees with it, believe KNOWN-LIMITATIONS.md.
 - **Published Rust crates:** `pask-wire`, `pask-attest`, and `pask-wire-cli` remain at `0.2.0`. Revision -06 did not require a software release.
 
 The [Markdown source in this repository](docs/draft-wilder-scitt-physical-site-engage-receipt-05.md)
-is for revision -05. Use the Datatracker link above to read -06.
+is historical revision -05, kept as continuity and source evidence. It is not
+the latest posted baseline. Use the Datatracker link above to read -06.
+
+`scripts/revision_guard.sh` selects that single in-tree `docs/draft-*-NN.md`
+file and requires its filename in the `KNOWN-LIMITATIONS.md` "Applies to"
+row. It also compares the profile-identifier row with `SPEC_VERSION`. This
+page does not retarget the guard. Older sentences that say "proposed",
+"candidate", or "local" for the in-tree 0.7 path keep those historical
+labels.
 
 The code's profile constant `SPEC_VERSION` remains `wilder.pser/0.5`. The
 library also accepts `wilder.pser/0.6` and `wilder.pser/0.7` inputs under

@@ -2,9 +2,9 @@
 
 | | |
 | --- | --- |
-| Applies to | `draft-wilder-scitt-physical-site-engage-receipt-05` (working draft, not posted) and this local candidate |
+| Applies to | `draft-wilder-scitt-physical-site-engage-receipt-05` (in-tree historical continuity source; `scripts/revision_guard.sh` checks this filename and this prose does not retarget it) and this local candidate |
 | Profile identifier in the implementation | `wilder.pser/0.5` (`SPEC_VERSION`); `wilder.pser/0.6` and proposed `wilder.pser/0.7` are also supported |
-| Profile target of the current posted revision | `wilder.pser/0.6`, specified by `-04` |
+| Profile target of the current posted revision | `wilder.pser/0.7` on posted revision -06 (2026-11-01). Posting is this project's individual-submission record, not an IETF endorsement. |
 | Last reviewed | 2026-09-30 (author corrections; new native checks pending) |
 | Status | Pre-alpha reference implementation |
 
@@ -126,6 +126,10 @@ an `attestationResult` member. The existing attestation payload retains
 evidence digests, component measurements, and attestation-related claims.
 The profile permits the platform attestation document to be supplied by
 reference or inline in the Signed Statement's unprotected header.
+The statement verifier does not turn that conveyance into a TEE result.
+`pask_wire::verify_ed25519` checks the implemented payload and
+protected-header predicates under a caller-supplied key. It does not
+appraise a platform report.
 
 Those conveyance options do not establish that the evidence is trustworthy.
 Obtaining bytes matching an evidence digest is distinct from validating the
@@ -541,3 +545,103 @@ This update supersedes the two hold statements, not the recorded
 outcomes of earlier checks. Their resolution does not establish
 conformance, interoperability, production readiness, or CCF
 verification.
+
+## Implementation-boundary addendum for the 0.2.0 source baseline
+
+**Successor clarification; this addendum is not itself a native result.** The private
+author package held by the owner recorded this clarification against source
+`2adf75ec66630ba8525d8dfdfc3e71afe87bceec` and supplied no native result. The
+first public successor was appended at `e725a53c2bbd90f3dcac1c06128ad4a367be5bd1`.
+Task-local runs and CI run 40957177600 belong to heads `26c3e03` and `36cebb1`
+on that base. They are not results for the wording update at integration base
+`45eac899d8319ad7f6be562cc8e2c37f12dfad35`. The historical author tests were not
+executed, and this addendum does not treat them as having run. Earlier dated
+status descriptions in this file, including the original header, section 1.1's
+2026-09-14 posted-revision sentences, and the 0.1.0 experiment narrative, stay
+as history. Where section 1.1 says the most recently posted revision remains
+-04, or calls the in-tree -05 file current, that is the status recorded then.
+At this review the posted draft is revision -06 (2026-11-01). The in-tree -05
+file is historical continuity and source evidence. "Accepted" in older sentences
+of this addendum means this repository's own continuity label, not an IETF
+endorsement. This addendum does not refile the draft, sync private -07 text,
+or close the remaining gap set.
+
+`scripts/revision_guard.sh` checks the single `docs/draft-*-NN.md` file, which
+on this head is `docs/draft-wilder-scitt-physical-site-engage-receipt-05.md`.
+It also requires that filename in the "Applies to" row above, compares the
+profile-identifier row with `SPEC_VERSION`, and counts backtick revision
+tokens. Correcting the heading does not retarget the guard.
+
+"Proposed", "candidate", and "local" remain historical names for the in-tree
+0.7 path, including in the profile-identifier row above. This addendum does
+not rename them.
+
+### Conformance documentation already exists
+
+The -05 source already requires nested `engagement.contentDigest`, text CWT
+`sub` for 0.7, and DIRECT_WITNESS identifier equality for 0.6/0.7. Sections 1.3
+and 1.4 above already document the latter two checks. The new
+[implementer guide](docs/conformance-07.md) collects those rules and identifies
+additional proposed test coverage; it does not introduce new normative rules
+or change accepted receipt bytes.
+
+### Published test-vector authority is not production issuer control
+
+The reviewed reference-range configuration uses the RFC 8032 §7.1 TEST 1
+signing vector as its sole statement anchor. That vector's signing material
+is public, so signatures under that configured key cannot establish exclusive
+issuer control, independent provenance, hardware custody, or production
+suitability. This observation applies to that test configuration, not every
+Pask deployment, and is not a report of a production-key leak.
+
+A caller-supplied-key signature API may accept a valid signature under a test
+key that the caller supplies; it is not thereby performing a production
+trust-anchor check. This text neither rotates an anchor nor implements an
+automatic known-test-key rejection policy. Private evidence attribution for
+the reviewed configuration is retained in the accompanying author record;
+publication of that record is a separate decision.
+
+### Three distinct time surfaces
+
+The wire payload validates window shape and, for 0.6/0.7, requires declared
+receipt `ts` to lie within the declared attestation interval, inclusively.
+That consistency check is not an engagement-in-envelope calculation, a
+cross-receipt overlap check, or independent event-time evidence.
+`engagement.envelopeConformance` remains producer-declared. `UNKNOWN` is not
+upgraded to `WITHIN` by the statement verifier.
+
+The statement-verification API does not evaluate a separate quote at a
+caller clock. The distinct `pask-attest` quote API DOES apply its injected
+Clock through `ValidityWindow::check_clock`, with the existing 60-second skew
+allowance. An absence observed on the statement-only path must not be
+reported as absence of every quote-clock check in the crates. Certificate
+validity, quoted intervals, receipt issuance, caller-selected historical
+appraisal and verifier-challenge freshness are separate conditions.
+
+### Opaque quote claims do not close hardware-evidence gaps
+
+The quote-only path in the reviewed 0.2.0 `pask-attest` still authenticates
+opaque evidence references without retrieving or appraising native platform
+reports. The synthetic-underlying-evidence and absent-referenced-evidence
+gaps described in §5.2a therefore remain at this boundary. Evidence-reference
+integrity APIs and supplied-key signature verification are not substitutes
+for those checks. Closing both gaps would still not, by itself, prove
+non-exportability, continuous key custody, an approved boot configuration,
+a physical Site or robot identity, or completeness/latest history.
+
+### Preserve the byte form used for identity
+
+A tag-18 wrapper can change whole-statement bytes without changing the
+COSE signature input. The pinned reader supports tagged and local untagged
+forms. Accepting both presented forms is parser behavior. It is not a
+tagged-production result. Whole-presented-byte digests, payload `chain.hash`,
+and any future representation-independent identifier must not be silently
+conflated. No new semantic identity, normalizer, de-duplication rule, or
+replay policy is adopted by this addendum.
+
+The companion test's delegated-mode acceptance shows only that the
+direct-witness naming rule was not applied. It is not delegation
+authentication. Its unknown-member rejection is pinned implementation
+behavior. Its public synthetic tag twin is not the exact closed-audit
+baseline/test-key pair. That pair remains NOT_RUN. The synthetic twin is not
+a substitute, and this file does not mark every conformance case complete.

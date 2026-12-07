@@ -24,7 +24,7 @@ use ed25519_dalek::{
 };
 use pask_wire::{
     Payload, canonical_example, canonical_example_06, canonical_example_07, produce_ed25519,
-    verify_ed25519,
+    verify_ed25519, wrap_cose_sign1_tag18,
 };
 
 #[derive(Debug, Parser)]
@@ -45,7 +45,26 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Command {
+    /// Write an untagged local `COSE_Sign1`.
+    ///
+    /// This file is not the profile transmission form. Untagged output
+    /// requires conversion before profile transmission. `produce-tagged`
+    /// writes that form for the same payload and key.
     Produce {
+        #[arg(long)]
+        input: PathBuf,
+        #[arg(long)]
+        private_key: PathBuf,
+        #[arg(long)]
+        output: PathBuf,
+    },
+    /// Write one tag-18 `COSE_Sign1` for profile transmission.
+    ///
+    /// Uses the same `--input`, `--private-key`, and `--output` contract as
+    /// `produce`. The file is that command's encoding with exactly one CBOR
+    /// tag 18 in front. Protected-header, payload, and signature bytes are
+    /// not rewritten. This command does not submit the file.
+    ProduceTagged {
         #[arg(long)]
         input: PathBuf,
         #[arg(long)]
@@ -81,6 +100,11 @@ fn main() -> Result<()> {
             private_key,
             output,
         } => produce(input, private_key, output),
+        Command::ProduceTagged {
+            input,
+            private_key,
+            output,
+        } => produce_tagged(input, private_key, output),
         Command::CanonicalExample { profile } => {
             let example = match profile {
                 ExampleProfile::V05 => canonical_example(),
@@ -126,6 +150,24 @@ fn produce(input: PathBuf, private_key: PathBuf, output: PathBuf) -> Result<()> 
     let statement =
         produce_ed25519(&payload, &issuer, &signing_key).context("failed to produce receipt")?;
     fs::write(&output, statement)
+        .with_context(|| format!("failed to write receipt {}", output.display()))
+}
+
+fn produce_tagged(input: PathBuf, private_key: PathBuf, output: PathBuf) -> Result<()> {
+    let input = fs::read(&input)
+        .with_context(|| format!("failed to read payload input {}", input.display()))?;
+    let private_key_pem = fs::read_to_string(&private_key)
+        .with_context(|| format!("failed to read private key {}", private_key.display()))?;
+    let signing_key = SigningKey::from_pkcs8_pem(&private_key_pem)
+        .map_err(|error| anyhow::anyhow!("invalid Ed25519 private key: {error}"))?;
+    let payload =
+        Payload::from_json_for_production(&input).context("invalid producer payload input")?;
+    let issuer = payload.witness_key().to_owned();
+    let statement =
+        produce_ed25519(&payload, &issuer, &signing_key).context("failed to produce receipt")?;
+    let tagged = wrap_cose_sign1_tag18(&statement)
+        .context("failed to tag receipt for profile transmission")?;
+    fs::write(&output, tagged)
         .with_context(|| format!("failed to write receipt {}", output.display()))
 }
 
@@ -182,6 +224,7 @@ mod usage_contract_tests {
             (&["--help"], None),
             (&["verify", "--help"], Some("verify")),
             (&["produce", "--help"], Some("produce")),
+            (&["produce-tagged", "--help"], Some("produce-tagged")),
             (&["canonical-example", "--help"], Some("canonical-example")),
         ];
         for program in ["pask-wire-cli", "pask-wire-cli.exe"] {
@@ -233,6 +276,11 @@ mod usage_contract_tests {
             (
                 &["produce"],
                 Some("produce"),
+                ErrorKind::MissingRequiredArgument,
+            ),
+            (
+                &["produce-tagged"],
+                Some("produce-tagged"),
                 ErrorKind::MissingRequiredArgument,
             ),
             (&["not-a-command"], None, ErrorKind::InvalidSubcommand),
