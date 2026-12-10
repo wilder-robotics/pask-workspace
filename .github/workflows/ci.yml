@@ -24,7 +24,10 @@
 #   - draft:      kramdown-rfc conversion, xml2rfc validation and idnits
 #                 compliance for the Internet-Draft. Runs only when files under
 #                 docs/ change. The draft is authored in Markdown; the RFCXML
-#                 is generated here and at filing time, never committed.
+#                 is generated here and at filing time, never committed. The
+#                 one source built is the active source that
+#                 docs/current-draft.json selects, after its size and SHA-256
+#                 have been checked. The historical source is never built.
 
 name: CI
 
@@ -357,8 +360,11 @@ jobs:
           # the gate is merged without the gate ever having run under it. That
           # is how the accepted-exception block went stale and stayed stale
           # over three merges: nothing ever re-ran it.
-          if echo "${changed}" | grep -qE '^(docs/.*\.(xml|md)|\.github/workflows/ci\.yml)$'; then
-            echo "Draft sources or the draft gate itself changed; validating."
+          #
+          # The selection manifest and its reader are in the pattern for the
+          # same reason: either one can change which source this job builds.
+          if echo "${changed}" | grep -qE '^(docs/.*\.(xml|md)|docs/current-draft\.json|scripts/check_current_draft\.py|\.github/workflows/ci\.yml)$'; then
+            echo "Draft sources, the selection or the draft gate itself changed; validating."
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "No draft sources changed; validation not required."
@@ -400,23 +406,28 @@ jobs:
         if: steps.filter.outputs.run == 'true'
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          sources=(docs/draft-wilder-scitt-physical-site-engage-receipt-*.md)
-          if [ ${#sources[@]} -eq 0 ]; then
-            echo "::error::No draft Markdown source found under docs/."
-            echo "Expected docs/draft-wilder-scitt-physical-site-engage-receipt-<rev>.md"
-            echo "This job previously globbed a filename stem that has never existed"
-            echo "in this tree, so it passed unconditionally without validating"
-            echo "anything. Do not restore that behaviour: a draft that xml2rfc"
-            echo "rejects must fail here, not at the IETF submission tool."
+          # The source is the one docs/current-draft.json selects, and only
+          # that one. scripts/check_current_draft.py refuses an absent or
+          # malformed manifest, an undeclared draft under docs/, and a source
+          # whose size or SHA-256 differs from the manifest, and it does so
+          # before printing a path. There is no glob, no fallback and no
+          # newest-file rule here: the historical source sits beside the
+          # active one and must never be the file this job builds.
+          #
+          # This job previously globbed a filename stem that had never
+          # existed in this tree, so it passed unconditionally without
+          # validating anything. Do not restore that behaviour: a draft that
+          # xml2rfc rejects must fail here, not at the IETF submission tool.
+          if ! src="$(python3 scripts/check_current_draft.py --print-active-path)"; then
+            echo "::error::The active-draft selection in docs/current-draft.json" \
+                 "is absent, malformed or does not match the tree. Nothing was built."
             exit 1
           fi
-          if [ ${#sources[@]} -gt 1 ]; then
-            echo "::error::Found ${#sources[@]} revisions of the draft under docs/: ${sources[*]}"
-            echo "Exactly one revision is maintained at a time."
+          if [ -z "${src}" ] || [ ! -f "${src}" ]; then
+            echo "::error::The selection returned no usable source path: '${src}'."
             exit 1
           fi
-          src="${sources[0]}"
+          echo "Active source: ${src}"
           xml="/tmp/$(basename "${src%.md}").xml"
           txt="/tmp/$(basename "${src%.md}").txt"
 
@@ -469,20 +480,14 @@ jobs:
           # against the allowlist below. One unmatched ** line fails the job,
           # whatever the totals say.
           #
-          # EXCEPTION 1 -- the 8 long lines in the payload figure.
+          # There is no long-line exception. Earlier revisions displayed the
+          # payload figure with eight lines wider than 72 columns, and this
+          # block accepted exactly eight. The active source displays that
+          # figure folded per RFC 8792, so it has no overlong line, and any
+          # "too long lines" report from idnits is now an unexpected error
+          # that fails this job.
           #
-          # The payload figure is the byte-identical output of
-          # `pask-wire-cli canonical-example`, and it carries full SHA-256
-          # digests. A 64-character hex digest inside a JSON string exceeds
-          # idnits' 72-column limit at ZERO indentation, so these 8 lines
-          # cannot be shortened by reformatting. The only ways to clear the
-          # nit are to truncate the digests -- which would make the figure a
-          # hand-edited fiction again and destroy the anti-drift guard this
-          # revision exists to build -- or to stop showing a real payload.
-          # Pinned to the exact count: a ninth long line is a new one, and
-          # fails.
-          #
-          # EXCEPTION 2 -- the normative downref to RFC 8785.
+          # EXCEPTION 1 -- the normative downref to RFC 8785.
           #
           # RFC 8785 (JSON Canonicalization Scheme) is Informational and an
           # Independent Submission, and it is not in the IETF downref
@@ -503,7 +508,7 @@ jobs:
           # Pinned to RFC 8785 by number: a downref to any other document is
           # a new one, and fails.
           #
-          # EXCEPTION 3 -- the normative downref to RFC 9162.
+          # EXCEPTION 2 -- the normative downref to RFC 9162.
           #
           # RFC 9162 (Certificate Transparency Version 2.0) is Experimental.
           # This document is standards track, so a normative reference to it is
@@ -522,9 +527,7 @@ jobs:
           # not at submission time. It does not block posting a revision.
           # Pinned to RFC 9162 by number: a downref to any other document is
           # a new one, and fails.
-          expected_long_lines=8
-
-          allowed_error='^(There are '"${expected_long_lines}"' instances of too long lines|Downref: Normative reference to an Informational RFC: RFC 8785|Downref: Normative reference to an Experimental RFC: RFC 9162)'
+          allowed_error='^(Downref: Normative reference to an Informational RFC: RFC 8785|Downref: Normative reference to an Experimental RFC: RFC 9162)'
 
           unexpected=0
           while IFS= read -r line; do
@@ -547,8 +550,8 @@ jobs:
             exit 1
           fi
 
-          # All three exceptions must still be present in the counts they were
-          # pinned at. If the allowlist matched every ** line but the totals
+          # The accepted lines must account for every error idnits counted.
+          # If the allowlist matched every ** line but the totals
           # disagree, the report format has changed and the comparison above
           # is no longer trustworthy.
           accepted_count="$(grep -cE '^[[:space:]]*\*\*[[:space:]]' /tmp/idnits.out || true)"
@@ -590,6 +593,19 @@ jobs:
       # diff cannot see that a line nobody touched has become false.
       - name: Check the revision and profile identifier are consistent
         run: bash scripts/revision_guard.sh
+
+      # The guard above takes the active source from docs/current-draft.json.
+      # These steps test that selection and the document checks that read
+      # through it. They need only the runner's Python and no network, and
+      # unlike the draft job they also run while a pull request is a draft.
+      - name: Self-test the active-draft selection
+        run: python3 scripts/test_current_draft.py
+
+      - name: Check the active document
+        run: python3 tools/proposed07/draft02_checks.py --self-test
+
+      - name: Self-test the document checks
+        run: python3 tools/proposed07/test_draft02_checks.py
 
   license-guard:
     name: License split
