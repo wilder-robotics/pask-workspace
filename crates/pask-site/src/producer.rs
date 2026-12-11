@@ -12,7 +12,56 @@ use serde_json::json;
 
 use pask_wire::AckProvenance;
 
-use crate::{Clock, EvidenceBundle, SiteConfig, SiteError, uuid::deterministic_uuid_v4};
+use crate::{
+    Clock, EvidenceBundle, SiteConfig, SiteError,
+    uuid::{deterministic_uuid_v4, os_uuid_v4},
+};
+
+/// Supplies the UUID body of one new receipt `id`.
+///
+/// The string is the lowercase UUID without the `uuid:` prefix.
+/// [`Ed25519SiteProducer`] adds that prefix. A failure is
+/// [`SiteError::IssuanceIdUnavailable`]. The producer signs nothing when
+/// this call fails, and it does not replace a failure with a deterministic id.
+pub trait IssuanceIdSource: Send + Sync {
+    /// Returns the next UUID body, or an error when no identifier is available.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SiteError::IssuanceIdUnavailable`] when the source cannot
+    /// supply an identifier. Callers must not sign after that error.
+    fn next_issuance_uuid(&self, engagement_id: &str) -> Result<String, SiteError>;
+}
+
+/// Fresh `uuid:`-form identifiers from the operating-system CSPRNG.
+///
+/// Uniqueness is probabilistic. This source does not reserve identifiers,
+/// persist them, or make delivery idempotent across processes. The engagement
+/// id is not an input to the draw.
+#[derive(Debug, Default)]
+pub struct OsIssuanceIdSource;
+
+impl IssuanceIdSource for OsIssuanceIdSource {
+    fn next_issuance_uuid(&self, _engagement_id: &str) -> Result<String, SiteError> {
+        // Failure is terminal. There is no hash, clock, or sequence substitute.
+        os_uuid_v4().map_err(|_| SiteError::IssuanceIdUnavailable)
+    }
+}
+
+/// Issuance identifiers derived only from the engagement id.
+///
+/// This reproduces receipts issued before new issuances drew a fresh
+/// identifier from the operating system. It is a historical control for
+/// existing harnesses and fixtures. [`Ed25519SiteProducer::new`] does not
+/// install it, and the producer does not use it when the random source fails.
+#[derive(Debug, Default)]
+pub struct HistoricalDeterministicIssuanceIds;
+
+impl IssuanceIdSource for HistoricalDeterministicIssuanceIds {
+    fn next_issuance_uuid(&self, engagement_id: &str) -> Result<String, SiteError> {
+        Ok(deterministic_uuid_v4(engagement_id.as_bytes()))
+    }
+}
 
 /// Transient inputs for one site engagement.
 #[derive(Clone, Debug)]
@@ -60,7 +109,9 @@ pub trait SiteProducer: Send + Sync {
     ///
     /// # Errors
     ///
-    /// Returns a site error when evidence, JSON, or wire validation fails.
+    /// Returns a site error when the issuance-id source fails, or when
+    /// evidence, JSON, or wire validation fails. An issuance-id failure
+    /// returns before signing.
     fn produce(&self, request: &EngagementRequest) -> Result<Vec<u8>, SiteError>;
 
     /// Returns the public key corresponding to the producer's signing key.
@@ -68,21 +119,43 @@ pub trait SiteProducer: Send + Sync {
     fn verifying_key(&self) -> VerifyingKey;
 }
 
-/// Ed25519 site producer backed by an injected clock and signing key.
+/// Ed25519 site producer backed by an injected clock, signing key, and
+/// issuance-id source.
 pub struct Ed25519SiteProducer {
     config: SiteConfig,
     clock: Arc<dyn Clock>,
     signing_key: SigningKey,
+    issuance_ids: Arc<dyn IssuanceIdSource>,
 }
 
 impl Ed25519SiteProducer {
-    /// Creates a producer from stable configuration and caller-owned inputs.
+    /// Creates a producer that draws each new receipt id from the operating system.
+    ///
+    /// The id is a fresh `uuid:`-form UUID from [`OsIssuanceIdSource`]. It is
+    /// not derived from the engagement id, the chain sequence, or the clock.
+    /// If that source fails, [`SiteProducer::produce`] returns
+    /// [`SiteError::IssuanceIdUnavailable`] and does not sign.
     #[must_use]
     pub fn new(config: SiteConfig, clock: Arc<dyn Clock>, signing_key: SigningKey) -> Self {
+        Self::with_issuance_id_source(config, clock, signing_key, Arc::new(OsIssuanceIdSource))
+    }
+
+    /// Creates a producer that asks `issuance_ids` for each new receipt id.
+    ///
+    /// Tests and historical controls use this to inject a deterministic
+    /// source. Production callers use [`Self::new`].
+    #[must_use]
+    pub fn with_issuance_id_source(
+        config: SiteConfig,
+        clock: Arc<dyn Clock>,
+        signing_key: SigningKey,
+        issuance_ids: Arc<dyn IssuanceIdSource>,
+    ) -> Self {
         Self {
             config,
             clock,
             signing_key,
+            issuance_ids,
         }
     }
 }
@@ -109,10 +182,10 @@ impl SiteProducer for Ed25519SiteProducer {
             return Err(SiteError::EvidenceMismatch);
         }
 
-        let receipt_id = format!(
-            "uuid:{}",
-            deterministic_uuid_v4(request.engagement_id.as_bytes())
-        );
+        let issuance_uuid = self
+            .issuance_ids
+            .next_issuance_uuid(&request.engagement_id)?;
+        let receipt_id = format!("uuid:{issuance_uuid}");
         let timestamp = self.clock.now_rfc3339();
         let document = json!({
             "spec": pask_wire::SPEC_VERSION,

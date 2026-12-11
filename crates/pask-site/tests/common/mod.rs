@@ -12,7 +12,10 @@ use pask_adapter::{
     BuildiumWriteIn, Credentials, DedupLog, HttpResponse, HttpTransport, RetryPolicy,
     StaticCredentialProvider,
 };
-use pask_site::{Ed25519SiteProducer, EngagementRequest, FixedClock, fixtures::res_001};
+use pask_site::{
+    Ed25519SiteProducer, EngagementRequest, FixedClock, HistoricalDeterministicIssuanceIds,
+    fixtures::res_001,
+};
 
 /// Returns the RES-001 test keypair, seeded deterministically from the string
 /// "pask-site::res-001::v0".
@@ -25,12 +28,19 @@ pub fn res_001_keypair() -> (SigningKey, VerifyingKey) {
     (signing, verifying)
 }
 
+/// Historical-control producer.
+///
+/// Injects [`HistoricalDeterministicIssuanceIds`] so existing assertions keep
+/// the receipt bytes minted when the issuance id was a digest of the
+/// engagement id. This is not [`Ed25519SiteProducer::new`]. The production
+/// constructor draws a fresh id from the operating system.
 pub fn producer() -> (Arc<Ed25519SiteProducer>, VerifyingKey) {
     let (signing, verifying) = res_001_keypair();
-    let producer = Ed25519SiteProducer::new(
+    let producer = Ed25519SiteProducer::with_issuance_id_source(
         res_001::site_config(),
         Arc::new(FixedClock::new("2026-10-15T14:00:00Z")),
         signing,
+        Arc::new(HistoricalDeterministicIssuanceIds),
     );
     (Arc::new(producer), verifying)
 }
