@@ -113,4 +113,15 @@ pub use transparent_statement::{
 };
 
 #[cfg(feature = "alloc")]
+mod pser_verification;
+#[cfg(feature = "alloc")]
+pub use pser_verification::{
+    CallerReportedFactFailure, FactMetadataDisposition, FactMetadataFinding,
+    FactMetadataInputStatus, IssuerFactApplicability, IssuerFactContext, IssuerFactFailureReason,
+    IssuerFactFinding, IssuerFactKind, IssuerFactOutcome, IssuerFactReasonOrigin, IssuerFactReport,
+    MAX_FACT_METADATA_ITEMS, PSER_REPORT_POLICY_ID, PserVerificationReport,
+    ServiceAffiliationScope, ServiceIdentifierStanding, verify_pser_statement,
+};
+
+#[cfg(feature = "alloc")]
 pub mod proposed_replay;
