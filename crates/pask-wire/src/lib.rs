@@ -30,6 +30,9 @@ pub mod proposed_recipient;
 #[cfg(feature = "std")]
 extern crate std;
 
+#[cfg(feature = "std")]
+pub mod content_production;
+
 #[cfg(feature = "alloc")]
 mod canonical_example;
 #[cfg(feature = "alloc")]
