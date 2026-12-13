@@ -37,13 +37,16 @@ alloc = [
     "dep:time",
 ]
 es256 = ["alloc", "dep:p256"]
-std = ["alloc"]
+# `std` additionally enables the operating-system random source used only by
+# `content_production`. `default`, `alloc` and `es256` do not enable it.
+std = ["alloc", "dep:rand_core"]
 
 [dependencies]
 fluent-uri = { version = "0.4.1", default-features = false, features = ["alloc"], optional = true }
 coset = { version = "0.4.2", default-features = false, optional = true }
 ed25519-dalek = { version = "3.0.0", default-features = false, features = ["zeroize", "pem", "pkcs8"], optional = true }
 p256 = { version = "0.14.0", default-features = false, features = ["ecdsa"], optional = true }
+rand_core = { version = "=0.6.4", default-features = false, features = ["getrandom"], optional = true }
 serde = { version = "1.0.219", default-features = false, features = ["derive"], optional = true }
 ryu-js = { version = "1.0.3", default-features = false, optional = true }
 serde_json = { version = "1.0.140", default-features = false, features = ["alloc", "float_roundtrip"], optional = true }
