@@ -3,17 +3,37 @@
 // pask-site is licensed AGPL-3.0-only with a commercial exception; see
 // COMMERCIAL-EXCEPTION.md in the workspace root.
 
-//! Deterministic UUIDv4-shaped identifiers.
+//! `uuid:`-form receipt identifiers.
+//!
+//! [`os_uuid_v4`] draws a fresh UUIDv4-shaped value from the operating-system
+//! CSPRNG. [`deterministic_uuid_v4`] remains for historical controls and tests.
+//! Neither function writes the `uuid:` prefix; the producer adds it.
 
 use sha2::{Digest, Sha256};
 
-/// Returns a UUIDv4-formatted string derived from `input`. Deterministic.
+/// UUIDv4-shaped string derived from `input`.
 ///
-/// Format: 8-4-4-4-12 lowercase hex, with the "4" and "8-b" bits set at the
-/// canonical positions per RFC 4122 §4.4.
+/// Historical and test-only. Production issuance uses [`os_uuid_v4`]. This
+/// function is not a fallback for a failed random draw.
 pub(crate) fn deterministic_uuid_v4(input: &[u8]) -> String {
     let hash: [u8; 32] = Sha256::digest(input).into();
-    let mut bytes: [u8; 16] = hash[..16].try_into().expect("16 bytes");
+    let bytes: [u8; 16] = hash[..16].try_into().expect("16 bytes");
+    format_uuid_v4(bytes)
+}
+
+/// Fresh UUIDv4-shaped string from the operating-system CSPRNG.
+///
+/// The draw is not a function of an engagement id, a sequence number, or a
+/// clock. On failure the error is returned as-is. This function does not
+/// substitute a digest or any other deterministic value.
+pub(crate) fn os_uuid_v4() -> Result<String, rand_core::Error> {
+    let mut bytes = [0u8; 16];
+    rand_core::RngCore::try_fill_bytes(&mut rand_core::OsRng, &mut bytes)?;
+    Ok(format_uuid_v4(bytes))
+}
+
+/// Formats 16 bytes as a lowercase UUIDv4 string (RFC 4122 §4.4).
+fn format_uuid_v4(mut bytes: [u8; 16]) -> String {
     // Set version 4 in the top 4 bits of byte 6.
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
     // Set variant to RFC 4122 in the top 2 bits of byte 8.

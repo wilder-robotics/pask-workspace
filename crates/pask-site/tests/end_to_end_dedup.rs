@@ -10,6 +10,10 @@ use std::sync::Arc;
 use pask_adapter::{AdapterOutcome, InMemoryDedupLog, mock::MockHttpTransport};
 use pask_site::ReferenceSite;
 
+/// Historical control. `common::producer` injects engagement-id issuance ids,
+/// so a second `run_engagement` repeats the same signed bytes and the adapter
+/// reports the prior push. Production issuance, including exact retransmission
+/// of one artifact, is covered in `issuance_id.rs`.
 #[test]
 fn end_to_end_dedup_returns_already_pushed_on_replay() {
     let (producer, _) = common::producer();
