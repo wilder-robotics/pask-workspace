@@ -27,6 +27,7 @@ description = "Command-line producer, supplied-key verifier, and canonical-examp
 exclude = [
     "/tests/draft_example_is_generated.rs",
     "/tests/draft_examples_are_validated.rs",
+    "/tests/common/draft_source.rs",
 ]
 
 [features]

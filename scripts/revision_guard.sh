@@ -18,7 +18,12 @@
 #
 # What it checks
 #
-#   [1] The "Applies to" header names the one revision file under docs/.
+#   [0] docs/current-draft.json selects the active source, and both the
+#       active and the historical source match the size and SHA-256 it
+#       records. scripts/check_current_draft.py does this. Nothing below
+#       runs unless it passes: there is no fallback to whatever file is
+#       present and no newest-file rule.
+#   [1] The "Applies to" header names the active source the manifest selects.
 #   [2] The "Profile identifier in the implementation" header equals
 #       SPEC_VERSION in crates/pask-wire/src/payload.rs.
 #   [3] Ratchet: the number of references to a revision OTHER than the
@@ -31,6 +36,10 @@
 # references outright would force a rewrite of legitimate history and
 # would be argued around within a month. A number that may only fall
 # cannot be argued around.
+#
+# SPEC_VERSION is the profile the code produces by default. It is not the
+# document target and check [2] does not tie the two together: the active
+# document can define a later profile than the operational constant.
 #
 # Exit codes
 #   0  PASS
@@ -48,27 +57,36 @@ cd "$(dirname "$0")/.."
 LIMITS="KNOWN-LIMITATIONS.md"
 PAYLOAD="crates/pask-wire/src/payload.rs"
 BASELINE=".revision-guard-baseline"
+SELECTOR="scripts/check_current_draft.py"
 
-for f in "$LIMITS" "$PAYLOAD"; do
+for f in "$LIMITS" "$PAYLOAD" "$SELECTOR"; do
   [ -f "$f" ] || { echo "revision_guard: missing $f" >&2; exit 2; }
 done
 
 fail=0
 note() { printf '  %s\n' "$1"; }
 
-# --- current revision, from the single file under docs/ ---------------
-mapfile -t drafts < <(find docs -maxdepth 1 -name 'draft-*-[0-9][0-9].md' | sort)
-if [ "${#drafts[@]}" -ne 1 ]; then
-  echo "revision_guard: expected exactly one revision under docs/, found ${#drafts[@]}" >&2
-  exit 2
+# --- [0] active source, from docs/current-draft.json only -------------
+echo "--- [0] docs/current-draft.json selects and matches the sources ---"
+command -v python3 >/dev/null 2>&1 || { echo "revision_guard: python3 is required" >&2; exit 2; }
+if ! ACTIVE="$(python3 -B "$SELECTOR" --root . --print-active-path)"; then
+  note "FAIL: the active-draft selection is absent, malformed or does not match the tree"
+  echo
+  echo "RESULT: FAIL"
+  exit 1
 fi
-DRAFT_BASE="$(basename "${drafts[0]}" .md)"
-CUR="${DRAFT_BASE##*-}"          # e.g. 03
+case "$ACTIVE" in
+  docs/draft-*-[0-9][0-9].md) ;;
+  *) note "FAIL: selection returned an unexpected path: $ACTIVE"; echo; echo "RESULT: FAIL"; exit 1 ;;
+esac
+note "PASS: $ACTIVE"
+DRAFT_BASE="$(basename "$ACTIVE" .md)"
+CUR="${DRAFT_BASE##*-}"          # e.g. 07
 
 echo "revision_guard: current revision -$CUR ($DRAFT_BASE)"
 
 # --- [1] Applies-to header -------------------------------------------
-echo "--- [1] Applies to header names the in-tree revision ---"
+echo "--- [1] Applies to header names the active revision ---"
 if grep -qF "$DRAFT_BASE" <(grep -m1 '^| Applies to' "$LIMITS" || true); then
   note "PASS"
 else

@@ -167,6 +167,18 @@ where
     Ok(payload)
 }
 
+/// Read-only view of the Ed25519 header rules for one already validated payload.
+///
+/// Additive accessor for the composed 0.7 report in
+/// [`crate::pser_verification`]. It calls the same `parse_statement` and
+/// `validate_headers` that [`verify_ed25519`] calls, on the same presented
+/// bytes, and checks no signature. It changes neither function and writes
+/// nothing. A passing result is the header predicate only.
+pub(crate) fn check_ed25519_profile_headers(statement: &[u8], payload: &Payload) -> Result<()> {
+    let statement = parse_statement(statement)?;
+    validate_headers(&statement, iana::Algorithm::EdDSA, payload)
+}
+
 /// COSE header label for content type.
 const COSE_LABEL_CONTENT_TYPE: i64 = 3;
 

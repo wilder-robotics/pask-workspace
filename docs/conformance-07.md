@@ -4,23 +4,43 @@ Status: implementer guide for the checks this tree already implements.
 `pask-wire` remains 0.2.0. This wording update uses integration base
 `45eac899d8319ad7f6be562cc8e2c37f12dfad35`.
 
-At this review the posted Internet-Draft is revision -06, posted 2026-11-01
-as an individual submission
-([Datatracker](https://datatracker.ietf.org/doc/draft-wilder-scitt-physical-site-engage-receipt/06/)).
-Posting is this project's own publication record. It is not a working-group
-adoption, and it is not an IETF endorsement. The in-tree file
-[`draft-wilder-scitt-physical-site-engage-receipt-05.md`](draft-wilder-scitt-physical-site-engage-receipt-05.md)
-is historical continuity and source evidence for the rules cited below. It is
-not the latest posted baseline. Private -07 text is not in this repository
-and is not synced by this guide.
+The posted Internet-Draft is revision -07, posted 2026-12-06 as an individual
+submission
+([Datatracker](https://datatracker.ietf.org/doc/draft-wilder-scitt-physical-site-engage-receipt/07/),
+[posted text](https://www.ietf.org/archive/id/draft-wilder-scitt-physical-site-engage-receipt-07.txt)).
+Revision -06 was posted 2026-11-01. Posting is this project's own publication
+record. It is not a working-group adoption, and it is not an IETF endorsement.
 
-`scripts/revision_guard.sh` selects the single `docs/draft-*-NN.md` file in
-the tree. On this head that file is the -05 Markdown named above. The guard
-requires that filename in the `KNOWN-LIMITATIONS.md` "Applies to" row,
-compares the profile-identifier row with `SPEC_VERSION` in
-`crates/pask-wire/src/payload.rs`, and counts backtick revision tokens
-against `.revision-guard-baseline`. Correcting this prose does not retarget
-the guard.
+Two Markdown sources are in this directory, and
+[`current-draft.json`](current-draft.json) records which is which along with
+the size and SHA-256 of each and of the posted -07 text:
+
+- [`draft-wilder-scitt-physical-site-engage-receipt-07.md`](draft-wilder-scitt-physical-site-engage-receipt-07.md)
+  is the active source: the accepted -07 Markdown, imported unchanged.
+- [`draft-wilder-scitt-physical-site-engage-receipt-05.md`](draft-wilder-scitt-physical-site-engage-receipt-05.md)
+  is historical revision -05, unchanged at its path. It is continuity and
+  source evidence for the line ranges cited below. It is not the posted
+  baseline and nothing falls back to it.
+
+`scripts/check_current_draft.py` reads that manifest. It requires one exact
+serialization, exactly those two drafts under `docs/`, and a match between
+each source and its recorded size and hash. `scripts/revision_guard.sh`
+takes the active source from it, requires that filename in the
+`KNOWN-LIMITATIONS.md` "Applies to" row, compares the profile-identifier row
+with `SPEC_VERSION` in `crates/pask-wire/src/payload.rs`, and counts backtick
+revision tokens against `.revision-guard-baseline`. `SPEC_VERSION` is the
+operational default of the code. It is not the document target, and the two
+are not required to match.
+
+The checks on the active source are bounded. The Rust document tests and
+`tools/proposed07/draft02_checks.py` compare the one payload figure in -07
+with the 0.7 example the code emits, after unfolding the figure's RFC 8792
+line wrapping, and account for all 53 fenced blocks: that figure, 48
+vocabulary definitions, and four explanatory fragments. No displayed line in
+those blocks is wider than 69 columns. The checks do not fetch the posted
+text, do not compare a rendering of the Markdown with it, and do not test the
+document's normative prose against the code. They are not a conformance
+result for -07.
 
 Older prose uses "proposed", "candidate", and "local" for the in-tree 0.7
 path. Those words stay as historical labels. This guide does not rename them
@@ -45,6 +65,13 @@ In particular, the in-tree -05 source ranges are 325–345, 596–602, 653–670
 file. They are not a claim that -05 is the posted baseline. This guide
 collects those existing requirements in one producer-facing place; it does
 not introduce them retrospectively.
+
+The active
+[-07 source](draft-wilder-scitt-physical-site-engage-receipt-07.md) carries
+sections under the same four headings. This guide was written against the
+-05 ranges above. It has not been re-derived line by line from -07, and it
+makes no claim about what -07 changed elsewhere. Where this guide and the
+posted -07 text differ, the posted text is the definition.
 
 The implementation clauses are in `Payload::validate` in
 [`payload.rs`](../crates/pask-wire/src/payload.rs), `CwtClaims::from_value` in

@@ -4,7 +4,18 @@
 //! 48 complete vocabulary definitions, and four exact explanatory fragments.
 //! Row meanings/global string annotations are losslessly reconstructed from
 //! adjacent prose. An arbitrary JSON/text fence is never silently skipped.
+//!
+//! The document checked is the one `docs/current-draft.json` selects, after
+//! its size and SHA-256 have been verified. The payload figure, and only that
+//! figure, is displayed folded per RFC 8792; it is unfolded before the same
+//! exact comparison as before. The other 52 blocks are compared as written.
+//! Mutation tests call `check_draft` on altered text directly, so the outer
+//! hash gate cannot stand in for a content check that has stopped working.
 
+#[path = "common/draft_source.rs"]
+mod draft_source;
+
+use draft_source::DISPLAY_COLUMNS;
 use serde_json::Value;
 use std::{collections::BTreeMap, fs, path::PathBuf};
 
@@ -64,18 +75,7 @@ fn root() -> PathBuf {
 }
 
 fn draft_text() -> String {
-    let mut paths: Vec<_> = fs::read_dir(root().join("docs"))
-        .unwrap()
-        .map(|entry| entry.unwrap().path())
-        .filter(|path| {
-            let name = path.file_name().unwrap().to_string_lossy();
-            name.starts_with("draft-wilder-scitt-physical-site-engage-receipt-")
-                && name.ends_with(".md")
-        })
-        .collect();
-    paths.sort();
-    assert_eq!(paths.len(), 1, "exactly one active draft is required");
-    fs::read_to_string(&paths[0]).unwrap()
+    draft_source::active_draft_text()
 }
 
 fn vocabularies() -> (Value, Value) {
@@ -291,9 +291,28 @@ fn check_draft(draft: &str) -> Result<(), String> {
         let (info, body, meaning) = expected
             .remove(&block.id)
             .ok_or_else(|| format!("unknown or duplicate block {} at {}", block.id, block.line))?;
-        if block.info != info || block.body != body {
+        // Only the payload figure is displayed folded. Every other block is
+        // compared exactly as written, so a fold header anywhere else is a
+        // difference, not something to unfold.
+        let shown = if block.id == "payload-example" {
+            draft_source::unfold_rfc8792(&block.body)
+                .map_err(|error| format!("payload figure: {error}"))?
+        } else {
+            block.body.clone()
+        };
+        if block.info != info || shown != body {
             return Err(format!(
                 "block {} differs from its complete checked definition",
+                block.id
+            ));
+        }
+        if let Some(wide) = block
+            .body
+            .lines()
+            .find(|line| line.chars().count() > DISPLAY_COLUMNS)
+        {
+            return Err(format!(
+                "block {} has an overlong display line: {wide}",
                 block.id
             ));
         }
@@ -307,7 +326,7 @@ fn check_draft(draft: &str) -> Result<(), String> {
             actual_order.push(block.id.clone());
         }
         if block.id == "payload-example" {
-            pask_wire::Payload::from_json(block.body.as_bytes()).map_err(|e| e.to_string())?;
+            pask_wire::Payload::from_json(shown.as_bytes()).map_err(|e| e.to_string())?;
         } else if block.info == "json" {
             serde_json::from_str::<Value>(&block.body).map_err(|e| e.to_string())?;
         }
@@ -434,4 +453,205 @@ fn long_pattern_keeps_its_exact_string_and_separates_only_the_comma() {
     );
     let token = serde_json::to_string(pattern).unwrap();
     assert!(display.contains(&format!("{token}\n,")));
+}
+
+/// The displayed payload figure of `draft`, as written between its fences.
+fn payload_display(draft: &str) -> String {
+    fenced_blocks(draft)
+        .unwrap()
+        .into_iter()
+        .find(|block| block.id == "payload-example")
+        .unwrap()
+        .body
+}
+
+/// Replaces the payload figure's display and proves the text changed.
+fn with_payload_display(draft: &str, display: &str) -> String {
+    let original = payload_display(draft);
+    assert_eq!(draft.matches(&original).count(), 1);
+    assert_ne!(original, display, "the mutation did not apply");
+    draft.replacen(&original, display, 1)
+}
+
+fn refusal(draft: &str) -> String {
+    check_draft(draft).expect_err("the altered document must be refused")
+}
+
+#[test]
+fn no_display_line_in_any_block_is_overlong() {
+    let blocks = fenced_blocks(&draft_text()).unwrap();
+    assert_eq!(blocks.len(), EXPECTED_BLOCK_COUNT);
+    for block in blocks {
+        for line in block.body.lines() {
+            assert!(
+                line.chars().count() <= DISPLAY_COLUMNS,
+                "{}: {line}",
+                block.id
+            );
+        }
+    }
+}
+
+#[test]
+fn an_overlong_display_line_is_refused_at_the_content_layer() {
+    // Unfolding the figure by hand restores the old long lines. The logical
+    // JSON is unchanged, so only the display rule can refuse it.
+    let draft = draft_text();
+    let display = payload_display(&draft);
+    let unfolded = draft_source::unfold_rfc8792(&display).unwrap();
+    let relaid = format!("{}\n\n{unfolded}", draft_source::FOLD_HEADER);
+    assert!(refusal(&with_payload_display(&draft, &relaid)).contains("display: line"));
+}
+
+#[test]
+fn the_payload_figure_unfolds_to_the_emitted_example_exactly() {
+    let display = payload_display(&draft_text());
+    let unfolded = draft_source::unfold_rfc8792(&display).unwrap();
+    assert_eq!(unfolded, pask_wire::canonical_example_07().unwrap());
+    let terminated = format!("{unfolded}\n");
+    assert_eq!(terminated.len(), draft_source::UNFOLDED_FIGURE_BYTES);
+    assert_eq!(
+        pask_wire::sha256_prefixed(terminated.as_bytes()),
+        draft_source::UNFOLDED_FIGURE_HASH
+    );
+    // Round trip: the logical lines survive a fold made the way the figure
+    // makes them, and the figure's own display is reproduced exactly.
+    let refolded: Vec<String> = unfolded
+        .lines()
+        .flat_map(|line| {
+            if line.chars().count() <= DISPLAY_COLUMNS {
+                return vec![line.to_string()];
+            }
+            let indent = line.len() - line.trim_start_matches(' ').len();
+            let (head, tail) = line.split_at(65);
+            vec![
+                format!("{head}\\"),
+                format!("{}{tail}", " ".repeat(indent + 2)),
+            ]
+        })
+        .collect();
+    let redisplayed = format!("{}\n\n{}", draft_source::FOLD_HEADER, refolded.join("\n"));
+    assert_eq!(redisplayed, display);
+    assert_eq!(
+        draft_source::unfold_rfc8792(&redisplayed).unwrap(),
+        unfolded
+    );
+}
+
+#[test]
+fn a_missing_or_unsupported_fold_header_fails() {
+    let draft = draft_text();
+    let display = payload_display(&draft);
+    let header = format!("{}\n\n", draft_source::FOLD_HEADER);
+    let without = display.strip_prefix(&header).unwrap();
+    assert!(refusal(&with_payload_display(&draft, without)).contains("fold header: missing"));
+    let no_blank = display.replacen(&header, &format!("{}\n", draft_source::FOLD_HEADER), 1);
+    assert!(
+        refusal(&with_payload_display(&draft, &no_blank))
+            .contains("fold header: not followed by one blank line")
+    );
+    for other in [
+        display.replacen("NOTE: '\\'", "NOTE: '\\\\'", 1),
+        display.replacen("RFC 8792", "RFC 7994", 1),
+        display.replacen("line wrapping", "line folding", 1),
+    ] {
+        assert!(
+            refusal(&with_payload_display(&draft, &other))
+                .contains("fold header: unsupported header")
+        );
+    }
+}
+
+#[test]
+fn a_dangling_or_malformed_continuation_fails() {
+    let draft = draft_text();
+    let display = payload_display(&draft);
+    // The last displayed line gains a marker with nothing after it.
+    let dangling = format!("{display}\\");
+    assert!(
+        refusal(&with_payload_display(&draft, &dangling))
+            .contains("continuation: dangling fold marker")
+    );
+    // The first continuation loses its text.
+    let tail = "      444444444444444444444444\",";
+    assert_eq!(display.matches(tail).count(), 1);
+    let emptied = display.replacen(tail, "      ", 1);
+    assert!(
+        refusal(&with_payload_display(&draft, &emptied))
+            .contains("continuation: nothing follows the fold")
+    );
+    let tabbed = display.replacen(tail, "\t444444444444444444444444\",", 1);
+    assert!(
+        refusal(&with_payload_display(&draft, &tabbed))
+            .contains("continuation: indentation other than spaces")
+    );
+}
+
+#[test]
+fn unexpected_wrapping_fails_even_when_the_json_is_unchanged() {
+    let draft = draft_text();
+    let display = payload_display(&draft);
+    let relaid = display.replacen("    \"seq\": 0", "    \"seq\": \\\n      0", 1);
+    assert_ne!(relaid, display);
+    // The logical JSON is the same, so only the wrapping rule refuses it.
+    assert!(refusal(&with_payload_display(&draft, &relaid)).contains("unexpected wrapping"));
+}
+
+#[test]
+fn changed_unfolded_content_fails_the_exact_comparison() {
+    let draft = draft_text();
+    let display = payload_display(&draft);
+    for (from, to) in [
+        ("\"seq\": 0", "\"seq\": 1"),
+        // In a continuation line: visible only after unfolding.
+        ("978d2fede70bde4a1bb", "978d2fede70bde4a1bc"),
+        // Before the marker: the unfolded string is one digit different.
+        (
+            "sha256:d9818729036b31e66078dade02bc83dc69cb5935ac226\\",
+            "sha256:d9818729036b31e66078dade02bc83dc69cb5935ac227\\",
+        ),
+        ("\"prevHash\": null", "\"prevHash\":  null"),
+        (
+            "\"spec\": \"wilder.pser/0.7\"",
+            "\"spec\": \"wilder.pser/0.6\"",
+        ),
+    ] {
+        assert_eq!(display.matches(from).count(), 1, "{from}");
+        let changed = display.replacen(from, to, 1);
+        assert_eq!(
+            refusal(&with_payload_display(&draft, &changed)),
+            "block payload-example differs from its complete checked definition",
+            "{from}"
+        );
+    }
+}
+
+#[test]
+fn a_fold_header_on_another_block_is_a_difference_not_an_unfold() {
+    let draft = draft_text();
+    let fragment = r#"{"digest":"sha256:<64 lowercase hexadecimal digits>"}"#;
+    assert_eq!(draft.matches(fragment).count(), 1);
+    let folded = format!("{}\n\n{fragment}", draft_source::FOLD_HEADER);
+    assert_eq!(
+        refusal(&draft.replacen(fragment, &folded, 1)),
+        "block content-evidence-digest-fragment differs from its complete checked definition"
+    );
+}
+
+#[test]
+fn every_inherited_mutation_still_changes_the_active_document() {
+    // A mutation that no longer matches the text would make its negative
+    // test pass for the wrong reason. Each one is shown to apply here.
+    let draft = draft_text();
+    for needle in [
+        "{: #content-evidence-pointer-fragment}",
+        "~~~ json",
+        "\"maxLength\": 64",
+        "Meaning: Model designation",
+        "All numeric values are integers",
+        "\"maxLength\": 64,",
+        "L_i = SHA-256",
+    ] {
+        assert!(draft.contains(needle), "{needle}");
+    }
 }

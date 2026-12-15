@@ -30,6 +30,9 @@ pub mod proposed_recipient;
 #[cfg(feature = "std")]
 extern crate std;
 
+#[cfg(feature = "std")]
+pub mod content_production;
+
 #[cfg(feature = "alloc")]
 mod canonical_example;
 #[cfg(feature = "alloc")]
@@ -110,6 +113,17 @@ pub use transparent_statement::{
     SOFTWARE_SITE_CONTENT_TYPE, StatementApplicationPolicy, StatementReceiptOutcome,
     StatementVerificationInputs, SubjectMapping, SubjectPolicy, TransparentStatementPolicy,
     TransparentStatementReport, inspect_transparent_statement, verify_transparent_statement,
+};
+
+#[cfg(feature = "alloc")]
+mod pser_verification;
+#[cfg(feature = "alloc")]
+pub use pser_verification::{
+    CallerReportedFactFailure, FactMetadataDisposition, FactMetadataFinding,
+    FactMetadataInputStatus, IssuerFactApplicability, IssuerFactContext, IssuerFactFailureReason,
+    IssuerFactFinding, IssuerFactKind, IssuerFactOutcome, IssuerFactReasonOrigin, IssuerFactReport,
+    MAX_FACT_METADATA_ITEMS, PSER_REPORT_POLICY_ID, PserVerificationReport,
+    ServiceAffiliationScope, ServiceIdentifierStanding, verify_pser_statement,
 };
 
 #[cfg(feature = "alloc")]

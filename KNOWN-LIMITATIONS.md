@@ -2,9 +2,9 @@
 
 | | |
 | --- | --- |
-| Applies to | `draft-wilder-scitt-physical-site-engage-receipt-05` (in-tree historical continuity source; `scripts/revision_guard.sh` checks this filename and this prose does not retarget it) and this local candidate |
+| Applies to | `draft-wilder-scitt-physical-site-engage-receipt-07` (the active in-tree source, selected by `docs/current-draft.json`; `scripts/revision_guard.sh` checks this filename) and the implementation in this tree. The -05 source stays in the tree as historical continuity and is not what this row names. |
 | Profile identifier in the implementation | `wilder.pser/0.5` (`SPEC_VERSION`); `wilder.pser/0.6` and proposed `wilder.pser/0.7` are also supported |
-| Profile target of the current posted revision | `wilder.pser/0.7` on posted revision -06 (2026-11-01). Posting is this project's individual-submission record, not an IETF endorsement. |
+| Profile target of the current posted revision | `wilder.pser/0.7` on posted revision -07 (2026-12-06). Revision -06 (2026-11-01) named the same target. Posting is this project's individual-submission record, not an IETF endorsement. |
 | Last reviewed | 2026-09-30 (author corrections; new native checks pending) |
 | Status | Pre-alpha reference implementation |
 
@@ -645,3 +645,70 @@ authentication. Its unknown-member rejection is pinned implementation
 behavior. Its public synthetic tag twin is not the exact closed-audit
 baseline/test-key pair. That pair remains NOT_RUN. The synthetic twin is not
 a substitute, and this file does not mark every conformance case complete.
+
+## Posted revision -07 repository baseline
+
+Recorded 2026-12-07. This section updates the status rows at the top of this
+file. It does not remove or soften any limitation recorded above, and it is
+not a native conformance result.
+
+### What is posted
+
+Revision -07 was posted on 2026-12-06 as an individual submission. Its
+profile target is `wilder.pser/0.7`. Posting is this project's publication
+record. It is not a working-group adoption and it is not an IETF endorsement.
+
+Earlier sentences in this file are kept as the status recorded when they
+were written. That covers the sentences that call -04 or -06 the most
+recently posted revision, that call the -05 file current or the single
+in-tree source, that say the revision guard selects one file, and that say
+private -07 text is not synced.
+
+### What is in the tree
+
+`docs/current-draft.json` is the one selection of the active source. It names
+`docs/draft-wilder-scitt-physical-site-engage-receipt-07.md` as active. That
+file is the accepted -07 Markdown, imported unchanged. The manifest names
+`docs/draft-wilder-scitt-physical-site-engage-receipt-05.md` as historical.
+That file is unchanged at its path. Those two are the whole inventory.
+Revision -06 is not in this tree.
+
+### What the checks on the active source establish
+
+- The manifest is stored in one exact serialization, and a reader refuses
+  any other. A duplicate member, an unknown member, a wrong type, and any
+  path other than the two above are refused.
+- `docs/` holds exactly the two declared drafts. There is no fallback to
+  another file and no newest-file rule.
+- Each source has the size and SHA-256 the manifest records. A change to the
+  historical source fails the same way a change to the active one does.
+- The one payload figure in -07 is displayed folded under an RFC 8792
+  header. Unfolded, it is byte-identical to the 0.7 example the code emits,
+  and it parses as a payload.
+- All 53 fenced blocks are accounted for: that figure, 48 vocabulary
+  definitions, and four explanatory fragments. No displayed line in them is
+  wider than 69 columns, so the earlier allowance for eight overlong lines
+  in the figure is gone.
+
+The revision guard, both Rust document tests, the Python document checker,
+and the draft CI job read the active source through that selection.
+
+### What they do not establish
+
+- No check fetches the posted text. The manifest records its size and
+  SHA-256, and a reader checks only that those values are well formed. They
+  were compared with the posted text once, when this baseline was recorded.
+  [docs/reviews/gap07-06b.md](docs/reviews/gap07-06b.md) has that record.
+- No check renders the Markdown and compares the result with the posted
+  text.
+- The document's normative prose is not tested against the code. Section 1.2
+  still describes the scope of the document checks.
+- Importing -07 does not show that the implementation meets it. The
+  differences between -07 and the implemented checks are not enumerated in
+  this section, and this section closes none of them.
+- `SPEC_VERSION` remains `wilder.pser/0.5`. It is the operational default of
+  the code and of the reference site producer. It is separate from the
+  document target, and the revision guard does not require the two to match.
+- The vocabulary files, the emitted example, the fixtures, and the released
+  crate versions are unchanged by this baseline. No signed historical object
+  is repaired or upgraded.
